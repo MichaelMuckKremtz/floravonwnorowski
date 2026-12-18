@@ -45,24 +45,24 @@ a { color: inherit; }
 @media (max-width: 600px) { :root { --tile: 140px; --gap: 8px; } }
 
 /* Großansicht (grossansicht.js) */
-  #gross { position: fixed; inset: 0; background: rgba(28,24,20,.94); display: none; z-index: 50; color: #eee7dc; }
+  #gross { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 38%, #fbfaf7 0%, #f1eee8 100%); display: none; z-index: 50; color: #2a251f; }
   #gross.an { display: grid; grid-template-rows: 1fr auto; }
-  #gross .buehne { display: flex; align-items: center; justify-content: center; min-height: 0; padding: 30px 60px 10px; }
-  #gross .buehne img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  #gross .buehne { display: flex; align-items: center; justify-content: center; min-height: 0; padding: 44px 72px 14px; }
+  #gross .buehne img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 1px 2px rgba(40,30,20,.18), 0 8px 18px rgba(40,30,20,.14), 0 28px 60px rgba(40,30,20,.16); }
   #gross .info { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 14px 60px 24px; font-size: 14px; }
   #gross .t { font-weight: 600; }
-  #gross .m { color: #b6ab9c; font-size: 13px; }
+  #gross .m { color: #7a6f62; font-size: 13px; }
   #gross .knoepfe { margin-left: auto; display: flex; gap: 10px; align-items: center; }
-  #gross .knoepfe a { display: inline-flex; align-items: center; gap: 8px; background: #eee7dc; color: #2a251f; text-decoration: none; padding: 7px 13px; border-radius: 99px; font-size: 13px; }
-  #gross .knoepfe a.raum { background: transparent; color: #eee7dc; border: 1px solid rgba(255,255,255,.3); }
+  #gross .knoepfe a { display: inline-flex; align-items: center; gap: 8px; background: #2a251f; color: #fff; text-decoration: none; padding: 7px 13px; border-radius: 99px; font-size: 13px; }
+  #gross .knoepfe a.raum { background: transparent; color: #2a251f; border: 1px solid rgba(42,37,31,.3); }
   #gross .knoepfe a img { width: 18px; height: 18px; }
   #gross .knoepfe a.quicklook::after { content: attr(data-text); }
-  #gross .ar-hinweis { font-size: 12px; color: #b6ab9c; }
-  #gross > button { position: absolute; background: none; border: 0; color: #eee7dc; font-size: 28px; cursor: pointer; padding: 10px 16px; opacity: .7; }
+  #gross .ar-hinweis { font-size: 12px; color: #7a6f62; }
+  #gross > button { position: absolute; background: none; border: 0; color: #2a251f; font-size: 28px; cursor: pointer; padding: 10px 16px; opacity: .7; }
   #gross > button:hover { opacity: 1; }
   #gross .zu { right: 8px; top: 4px; } #gross .zurueck { left: 4px; top: 45%; } #gross .vor { right: 4px; top: 45%; }
 
-  @media (max-width: 600px) { #gross .buehne { padding: 40px 10px 6px; } #gross .info { padding: 10px 16px 18px; } }
+  @media (max-width: 600px) { #gross .buehne { padding: 48px 18px 8px; } #gross .info { padding: 10px 16px 18px; } }
 
 /* Rückweg zur Startseite: auf jeder Unterseite gleich, oben links */
 .zurueck-start { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
