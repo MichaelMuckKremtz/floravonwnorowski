@@ -1,0 +1,184 @@
+{
+  "_hinweis": "Alle Texte der Website. Designs lesen nur von hier, nichts davon steht im HTML. Einträge mit \"platzhalter\": true sind noch nicht endgültig und werden in den Designs markiert.",
+  "kuenstler": {
+    "name": "Martin von Wnorowski",
+    "name_zeilen": [
+      "Martin von",
+      "Wnorowski"
+    ],
+    "lebensdaten": "geboren 1916 in Königsberg",
+    "kurz": "Innenarchitekt, Gestalter und freischaffender Künstler, geboren 1916 in Königsberg. Arbeiten aus sechs Jahrzehnten."
+  },
+  "navigation": {
+    "start": "Startseite",
+    "zurueck": "Zur Startseite"
+  },
+  "start": {
+    "titel_seite": "Martin von Wnorowski",
+    "kennung": "Nachlass · Werkverzeichnis",
+    "titelbild": "1863",
+    "weiter": "Entdecken",
+    "wege": [
+      {
+        "ziel": "galerie",
+        "titel": "Galerie",
+        "text": "Alle Werke im Überblick",
+        "bild": "1842"
+      },
+      {
+        "ziel": "stile",
+        "titel": "Stile",
+        "text": "Eine Reise durch die Werkgruppen",
+        "bild": "1831"
+      },
+      {
+        "ziel": "galerie_ar",
+        "titel": "An Ihrer Wand",
+        "text": "Werke in Originalgröße per AR ansehen",
+        "bild": "1883"
+      }
+    ],
+    "abschnitte": [
+      {
+        "id": "galerie",
+        "art": "galerie",
+        "kennung": "Werke",
+        "titel": "Arbeiten aus sechs Jahrzehnten.",
+        "absaetze": [
+          "Werke mit diesem Zeichen können Sie in Originalgröße an Ihre eigene Wand holen: Werk antippen und „An meiner Wand ansehen“ wählen, auf dem iPhone oder Android-Handy. Am Computer zeigt „Im Raum ansehen“ das Werk in einem Zimmer."
+        ],
+        "anzahl": 9,
+        "link_text": "Alle {anzahl} Werke ansehen"
+      },
+      {
+        "id": "kuenstler",
+        "kennung": "Der Künstler",
+        "titel": "Zwischen Gebrauch und freier Form: ein Leben im Gestalten.",
+        "absaetze": [
+          "Martin von Wnorowski wurde 1916 in Königsberg geboren. Nach Abitur, Kunstgeschichte, Kriegsdienst und einer Ausbildung im Schreinerhandwerk arbeitete er als Innenarchitekt, Designer und freier Künstler und lehrte in Beckum und an der Fachhochschule Lippe in Detmold die „Grundlagen der Gestaltung“. Glasfenster, Wandgestaltungen und der Wasserlauf in der Beckumer Fußgängerzone stammen von ihm, seine Zeichnungen und Materialbilder waren 1982 im Museum Abtei Liesborn und 1991 im Stadtmuseum Beckum zu sehen."
+        ],
+        "mehr": {
+          "kapitel": "kuenstler",
+          "text": "Mehr über Martin von Wnorowski"
+        },
+        "bild": {
+          "datei": "bilder/portraet.jpg",
+          "alt": "Porträt Martin von Wnorowski",
+          "quelle": "Foto: Atelier Günnewig, Beckum"
+        }
+      },
+      {
+        "id": "bild-1",
+        "art": "zwischenbild",
+        "bild": "1834"
+      },
+      {
+        "id": "frau",
+        "titel": "Flora von Wnorowski",
+        "absaetze": [
+          "Flora von Wnorowski, geborene Driehaus, kam 1942 in Berlin zur Welt und wuchs nach dem Krieg im Osnabrücker Land und auf Wangerooge auf. Seit 1975 war sie mit Martin von Wnorowski verheiratet und unterrichtete Englisch und Deutsch in Beckum, wo sie sich besonders für Kinder aus Einwandererfamilien einsetzte. Die Liebe zur Kunst brachte sie selbst mit; gemeinsam reisten die beiden vor allem nach Afrika und Asien."
+        ],
+        "mehr": {
+          "kapitel": "frau",
+          "text": "Mehr über Flora von Wnorowski"
+        },
+        "kennung": "Nachlassgeberin",
+        "stichworte": [
+          "Lehrerin",
+          "Anthroposophie",
+          "Kunst",
+          "Menschenfreundin",
+          "Interesse",
+          "Bildung",
+          "Reisen",
+          "Qualitätsbewusstsein",
+          "Freundlichkeit"
+        ]
+      },
+      {
+        "id": "bild-2",
+        "art": "zwischenbild",
+        "bild": "1858"
+      },
+      {
+        "id": "verein",
+        "kennung": "Der Verein",
+        "titel": "Jeder Verkauf hilft Coach e.V.",
+        "absaetze": [
+          "Die Erlöse des Verkaufs der Werke gehen an den Verein Coach e.V., die Kölner Initiative für Bildungs- und Chancengerechtigkeit. Seit über 20 Jahren begleitet der gemeinnützige Verein Kinder, Jugendliche und ihre Familien, mit Beratung, Lern- und Sprachförderung, Berufsorientierung und Elternarbeit, damit junge Menschen unabhängig von ihrer Herkunft ihren eigenen Weg gehen können."
+        ],
+        "platzhalter_text": "Ablauf beim Kauf eines Werks ergänzen.",
+        "mehr": {
+          "kapitel": "verein",
+          "text": "Mehr über Coach e.V."
+        }
+      },
+      {
+        "id": "bild-3",
+        "art": "zwischenbild",
+        "bild": "1828"
+      },
+      {
+        "id": "gesehen",
+        "kennung": "Kunst soll gesehen werden",
+        "titel": "Haben Sie Kunst, die keinen Platz mehr findet?",
+        "absaetze": [
+          "Viele Werke verschwinden nach dem Tod ihrer Künstler in Kellern, auf Dachböden oder in Mappen. Erben wissen oft nicht, was sie damit anfangen sollen, und ein Lebenswerk gerät in Vergessenheit.",
+          "Das muss nicht so sein. So wie hier der Nachlass von Martin von Wnorowski können auch andere Werke und ganze Nachlässe ein Zuhause auf dieser Website finden: sorgfältig fotografiert, mit ihrer Geschichte erzählt und in Originalgröße an der eigenen Wand zu erleben.",
+          "So finden die Bilder Menschen, die sie sehen, mit ihnen leben und sie erwerben möchten. Wenn Sie Kunst besitzen, die gesehen werden sollte, sprechen Sie uns an."
+        ],
+        "platzhalter_text": "Kontaktweg ergänzen (E-Mail oder Formular) und kurz beschreiben, wie eine Aufnahme abläuft und was sie kostet bzw. wie Erlöse aufgeteilt werden.",
+        "link": {
+          "text": "Die Website als offenes Projekt auf GitHub",
+          "url": null,
+          "platzhalter": "Adresse des GitHub-Repositorys eintragen, sobald es angelegt ist."
+        }
+      }
+    ],
+    "_reihenfolge": "Abschnitte erscheinen in dieser Reihenfolge. art: (leer) = Text, galerie = Werkauswahl mit Link zur Galerie, zwischenbild = einzelnes Bild als Übergang; der folgende Abschnitt übernimmt seine Farbe.",
+    "vollbild": "Alle Werke im Vollbild"
+  },
+  "galerie": {
+    "titel_seite": "Martin von Wnorowski · Werke",
+    "filter_alle": "Alle",
+    "filter_ar": "Mit AR",
+    "zeichen_ar": "AR",
+    "titel": "Alle Werke"
+  },
+  "stile": {
+    "titel_seite": "Martin von Wnorowski · Stile",
+    "hinweis": "Scrollen blättert · Leertaste hält an",
+    "laden": "Laden",
+    "werk_einzahl": "Werk",
+    "werk_mehrzahl": "Werke"
+  },
+  "werk": {
+    "ohne_angaben": "Nr. {nr} · Angaben folgen",
+    "ohne_titel_kurz": "Nr. {nr}",
+    "ar_knopf": "An meiner Wand ansehen",
+    "raum_knopf": "Im Raum ansehen",
+    "ar_nur_safari": "AR: bitte in Safari öffnen",
+    "ar_am_handy": "AR an der eigenen Wand: Seite am Handy öffnen",
+    "masse": "{b} × {h} cm"
+  },
+  "fusszeile": {
+    "rechte": "© Nachlass Martin von Wnorowski · Alle Rechte vorbehalten · Keine Nutzung für KI-Training",
+    "impressum": {
+      "text": "Impressum",
+      "link": "#",
+      "platzhalter": true
+    },
+    "datenschutz": {
+      "text": "Datenschutz",
+      "link": "#",
+      "platzhalter": true
+    },
+    "hinweis": "Diese Seite setzt keine Cookies und lädt keine fremden Inhalte."
+  },
+  "kapitelseite": {
+    "zurueck": "Zur Startseite",
+    "von": "von",
+    "quelle": "Quelle",
+    "inhalt": "Inhalt"
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "werke": [
+    {
+      "id": "lebensweg",
+      "titel": "Lebensweg",
+      "glb": "lebensweg.glb",
+      "usdz": "lebensweg.usdz",
+      "bild_cm": [
+        87,
+        20.7
+      ],
+      "rahmen_cm": [
+        101,
+        71
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": "#f5eddb",
+      "glas": "normal",
+      "jahr": "1996",
+      "technik": "Holzbuntstift Zeichnung",
+      "version": 1797600358940
+    },
+    {
+      "id": "frauenportrait-elisabeth",
+      "titel": "Frauenportrait - Elisabeth",
+      "glb": "frauenportrait-elisabeth.glb",
+      "usdz": "frauenportrait-elisabeth.usdz",
+      "bild_cm": [
+        34.5,
+        46
+      ],
+      "rahmen_cm": [
+        50,
+        60
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": "#ece8e0",
+      "glas": "normal",
+      "jahr": "1948 / 1949",
+      "technik": "Tempera gespachtelt",
+      "version": 1797600359057
+    },
+    {
+      "id": "hatschepout-3",
+      "titel": "Hatschepout 3",
+      "glb": "hatschepout-3.glb",
+      "usdz": "hatschepout-3.usdz",
+      "bild_cm": [
+        51,
+        50.2
+      ],
+      "rahmen_cm": [
+        54.2,
+        53.4
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": null,
+      "glas": "normal",
+      "jahr": "1975",
+      "technik": "Zeuchnung Farbstifte",
+      "version": 1797600359219
+    },
+    {
+      "id": "steine-mit-pyramide",
+      "titel": "Steine mit Pyramide",
+      "glb": "steine-mit-pyramide.glb",
+      "usdz": "steine-mit-pyramide.usdz",
+      "bild_cm": [
+        47,
+        15.3
+      ],
+      "rahmen_cm": [
+        61,
+        51
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": "#c9c2ba",
+      "glas": "normal",
+      "jahr": "1978",
+      "technik": "Bleistift-ZEichnung",
+      "version": 1797600359293
+    },
+    {
+      "id": "gewebe-1",
+      "titel": "Gewebe 1",
+      "glb": "gewebe-1.glb",
+      "usdz": "gewebe-1.usdz",
+      "bild_cm": [
+        36,
+        36.5
+      ],
+      "rahmen_cm": [
+        50,
+        60
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": "#dfd7c6",
+      "glas": "normal",
+      "jahr": "1982",
+      "technik": "Materialbild",
+      "version": 1797600359466
+    },
+    {
+      "id": "odde-2",
+      "titel": "Odde 2",
+      "glb": "odde-2.glb",
+      "usdz": "odde-2.usdz",
+      "bild_cm": [
+        37,
+        38
+      ],
+      "rahmen_cm": [
+        51,
+        61
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": "#ebe5da",
+      "glas": "normal",
+      "jahr": "1982",
+      "technik": "Materailbild",
+      "version": 1797600359613
+    },
+    {
+      "id": "das-auge-im-weissen-kreis",
+      "titel": "Das Auge im weißen Kreis",
+      "glb": "das-auge-im-weissen-kreis.glb",
+      "usdz": "das-auge-im-weissen-kreis.usdz",
+      "bild_cm": [
+        50,
+        49.6
+      ],
+      "rahmen_cm": [
+        53.2,
+        52.8
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": null,
+      "glas": "normal",
+      "jahr": "1976",
+      "technik": "Buntstift",
+      "version": 1797600359795
+    },
+    {
+      "id": "rad-mit-verschlungenen-speichen",
+      "titel": "Rad mit verschlungenen Speichen",
+      "glb": "rad-mit-verschlungenen-speichen.glb",
+      "usdz": "rad-mit-verschlungenen-speichen.usdz",
+      "bild_cm": [
+        50,
+        47.8
+      ],
+      "rahmen_cm": [
+        53.2,
+        51
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": null,
+      "glas": "normal",
+      "jahr": "1976",
+      "technik": "Buntstift",
+      "version": 1797600359928
+    },
+    {
+      "id": "kieslinge",
+      "titel": "Kieslinge",
+      "glb": "kieslinge.glb",
+      "usdz": "kieslinge.usdz",
+      "bild_cm": [
+        49.1,
+        50
+      ],
+      "rahmen_cm": [
+        52.3,
+        53.2
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": null,
+      "glas": "normal",
+      "jahr": "1978",
+      "version": 1797600360078
+    },
+    {
+      "id": "blick-auf-mont-matre",
+      "titel": "Blick auf Mont Matre",
+      "glb": "blick-auf-mont-matre.glb",
+      "usdz": "blick-auf-mont-matre.usdz",
+      "bild_cm": [
+        30.2,
+        40
+      ],
+      "rahmen_cm": [
+        33.4,
+        43.2
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": null,
+      "glas": "normal",
+      "jahr": "1959",
+      "technik": "Tusche - Aquarell",
+      "version": 1797600360171
+    },
+    {
+      "id": "steine-mit-dodekaeder",
+      "titel": "Steine mit Dodekaeder",
+      "glb": "steine-mit-dodekaeder.glb",
+      "usdz": "steine-mit-dodekaeder.usdz",
+      "bild_cm": [
+        28,
+        9.6
+      ],
+      "rahmen_cm": [
+        42,
+        29.7
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": "#d3cdc2",
+      "glas": "normal",
+      "jahr": "1978",
+      "technik": "Bleistift-Zeichnung",
+      "version": 1797600360276
+    },
+    {
+      "id": "faecher-mohnkapseln",
+      "titel": "Fächer + Mohnkapseln",
+      "glb": "faecher-mohnkapseln.glb",
+      "usdz": "faecher-mohnkapseln.usdz",
+      "bild_cm": [
+        50,
+        49.8
+      ],
+      "rahmen_cm": [
+        53.2,
+        53
+      ],
+      "tiefe_cm": 2.2,
+      "profil": "flach",
+      "material": "Eiche",
+      "passepartout": null,
+      "glas": "normal",
+      "jahr": "1976",
+      "technik": "Buntstift",
+      "version": 1797600360412
+    }
+  ]
+}

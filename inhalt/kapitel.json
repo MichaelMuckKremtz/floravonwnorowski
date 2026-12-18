@@ -1,0 +1,72 @@
+{
+  "_hinweis": "Vertiefende Seiten zu den Kapiteln der Startseite. Jede Seite hat eine Einleitung und beliebig viele Artikel. Artikeltexte liegen als Markdown in artikel/. 'platzhalter' markiert, was noch fehlt.",
+  "kuenstler": {
+    "titel": "Martin von Wnorowski",
+    "einleitung": "Innenarchitekt, Gestalter und freier Künstler. Hier finden Sie seinen Lebenslauf und Texte, die sein Werk aus der Nähe betrachten.",
+    "artikel": [
+      {
+        "id": "lebenslauf",
+        "titel": "Lebenslauf",
+        "datei": "artikel/lebenslauf.md",
+        "quelle": "Nach den Angaben im Katalog des Stadtmuseums Beckum, 1991"
+      },
+      {
+        "id": "gesing-1991",
+        "titel": "Gestaltung und freie Kunst",
+        "autor": "Dr. Martin Gesing, Stadtmuseum Beckum",
+        "quelle": "Katalog zur Ausstellung im Stadtmuseum Beckum, 1991",
+        "datei": "artikel/gesing-1991.md",
+        "platzhalter": "Bisher nur eine kurze Zusammenfassung. Der vollständige Text kann hier stehen, sobald der Autor bzw. seine Erben zugestimmt haben."
+      },
+      {
+        "id": "smitmans-1982",
+        "titel": "Zeichnungen und Materialbilder",
+        "autor": "Dr. Dr. Adolf Smitmans, Museum Abtei Liesborn",
+        "quelle": "Ansprache zur Eröffnung der Ausstellung im Museum Abtei Liesborn, 26. September 1982; abgedruckt im Katalog des Stadtmuseums Beckum, 1991",
+        "datei": "artikel/smitmans-1982.md",
+        "platzhalter": "Bisher nur eine kurze Zusammenfassung. Der vollständige Text kann hier stehen, sobald der Autor bzw. seine Erben zugestimmt haben."
+      }
+    ],
+    "bild": {
+      "datei": "bilder/portraet.jpg",
+      "alt": "Porträt Martin von Wnorowski",
+      "quelle": "Foto: Atelier Günnewig, Beckum"
+    }
+  },
+  "frau": {
+    "titel": "Flora von Wnorowski",
+    "einleitung": "Lehrerin, Reisende und Martin von Wnorowskis Frau.",
+    "artikel": [
+      {
+        "id": "flora",
+        "titel": "Ein Leben zwischen Wangerooge, Beckum und Osnabrück",
+        "datei": "artikel/flora.md",
+        "quelle": "Nach Notizen eines Kollegen und Freundes für eine Ansprache zu ihrem Abschied",
+        "platzhalter": "Todesjahr ergänzen, „AMG“ ausschreiben und klären, ob der Verfasser der Notizen namentlich genannt werden möchte."
+      }
+    ],
+    "stichworte": [
+      "Lehrerin",
+      "Anthroposophie",
+      "Kunst",
+      "Menschenfreundin",
+      "Interesse",
+      "Bildung",
+      "Reisen",
+      "Qualitätsbewusstsein",
+      "Freundlichkeit"
+    ]
+  },
+  "verein": {
+    "titel": "Coach e.V.",
+    "einleitung": "Bildungsgerechtigkeit und Teilhabe stärken.",
+    "artikel": [
+      {
+        "id": "coach",
+        "titel": "Über Coach e.V.",
+        "datei": "artikel/verein-coach.md"
+      }
+    ],
+    "platzhalter": "Ergänzen: wie die Erlöse aus den Verkäufen konkret an Coach e.V. gehen und wie man ein Werk erwirbt."
+  }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="tdm-reservation" content="1">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<style>
+  .kopf { padding-left: var(--rand) !important; padding-right: var(--rand) !important; align-items: center; }
+  .galerie-kopf { padding: clamp(28px, 6vh, 56px) var(--rand) 28px; display: flex; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .galerie-kopf h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -.02em; margin: 0; }
+  .galerie-kopf .anzahl { color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+  .filter { margin-left: auto; font-size: 13px; display: flex; gap: 6px; margin-bottom: 6px; }
+  .filter button { font: inherit; border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 13px; border-radius: 99px; cursor: pointer; }
+  .filter button.an { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  #raster { padding: 0 var(--rand) 80px; }
+</style>
+</head>
+<body>
+<header class="kopf"><nav id="nav"></nav></header>
+<div class="galerie-kopf">
+  <h1 id="titel"></h1><span class="anzahl" id="anzahl"></span>
+  <div class="filter"><button data-f="alle"></button><button data-f="ar"></button></div>
+</div>
+<div id="raster"></div>
+
+<script type="module">
+import { laden, raumVorladen } from '../../inhalt/daten.js';
+import { raster } from './raster.js';
+import { grossansicht } from './grossansicht.js';
+import { rueckweg, merkeStelle } from './rueckweg.js';
+const { texte, werke } = await laden();
+const G = texte.galerie;
+document.title = G.titel_seite;
+document.getElementById('nav').append(rueckweg(texte, 'galerie'));
+{ const kopf = document.querySelector('.kopf'); const f = () => kopf.classList.toggle('gescrollt', scrollY > 8); addEventListener('scroll', f, { passive: true }); f(); }
+document.getElementById('titel').textContent = G.titel;
+const fb = document.querySelectorAll('.filter button');
+fb[0].textContent = G.filter_alle; fb[1].textContent = G.filter_ar;
+
+const ziel = document.getElementById('raster');
+const gross = grossansicht(werke, texte);
+function zeigen(f) {
+  const liste = f === 'ar' ? werke.filter(w => w.ar) : werke;
+  document.getElementById('anzahl').textContent = liste.length;
+  fb.forEach(b => b.classList.toggle('an', b.dataset.f === f));
+  raster(ziel, liste, { zeichenAR: G.zeichen_ar, beiKlick: w => gross.oeffneNr(w.nr) });
+}
+const q = new URLSearchParams(location.search);
+zeigen(q.get('filter') === 'ar' ? 'ar' : 'alle');
+document.querySelector('.filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) zeigen(b.dataset.f); });
+if (q.get('werk')) gross.oeffneNr(q.get('werk'));
+merkeStelle('galerie');
+
+// Wenn nichts anderes zu tun ist: Raumansicht und 3D-Bibliothek schon in den Zwischenspeicher holen
+setTimeout(() => (window.requestIdleCallback || (f => f()))(() => raumVorladen()), 2500);
+</script>
+</body>
+</html>

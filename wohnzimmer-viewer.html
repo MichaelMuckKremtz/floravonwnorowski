@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="tdm-reservation" content="1">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Werk im Raum ansehen</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: #2a251f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1714; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .glass { background: rgba(255, 250, 243, .82); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+           border: 1px solid rgba(255,255,255,.55); box-shadow: 0 6px 30px rgba(0,0,0,.18); border-radius: 14px; }
+  #info { position: fixed; left: 16px; top: 16px; max-width: min(300px, calc(100vw - 32px)); padding: 9px 13px; border-radius: 12px; }
+  #zurueck { display: inline-block; font-size: 12px; color: #6d6459; text-decoration: none; border: 1px solid rgba(42,37,31,.15); border-radius: 99px; padding: 4px 10px; margin: 0 0 7px -2px; }
+  #zurueck:hover { background: #2a251f; color: #fff; }
+  #info h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  #info .sub { font-size: 12px; color: #6d6459; line-height: 1.35; }
+  #info .sub:empty { display: none; }
+  #info .meta { font-size: 12px; margin-top: 3px; line-height: 1.4; color: #4a433b; }
+  #ar { display: none; margin-top: 7px; }
+  #ar a { display: inline-flex; align-items: center; gap: 8px; background: #2a251f; color: #fff; text-decoration: none; padding: 6px 11px; border-radius: 99px; font-size: 13px; }
+  #ar a img { width: 15px; height: 15px; }
+  #ar a.arbtn::after { content: 'An meiner Wand ansehen'; }
+  #ar .arhint { font-size: 13px; color: #6d6459; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font: inherit; border: 1px solid rgba(0,0,0,.1); background: rgba(255,255,255,.75); color: inherit; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  button.on { background: #2a251f; color: #fff; border-color: #2a251f; }
+  .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(0,0,0,.15); padding: 0; }
+  .sw.on { box-shadow: 0 0 0 2px #2a251f; }
+  input[type=range] { width: 100%; accent-color: #2a251f; }
+  #gallery { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; padding: 8px; display: flex; gap: 6px; max-width: calc(100vw - 32px); overflow-x: auto; align-items: center; }
+  #gallery { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+  #gallery::-webkit-scrollbar { display: none; }
+  #gallery button.thumb { flex: 0 0 auto; width: 84px; height: 62px; padding: 0; overflow: hidden; scroll-snap-align: center; border-radius: 8px; background: #2a251f; color: #fff; font-size: 11px; opacity: .72; }
+  #gallery button.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  #gallery button.thumb.on { opacity: 1; outline: 2px solid #2a251f; outline-offset: -2px; box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
+  #gallery .hint { font-size: 13px; color: #6d6459; padding: 0 8px; white-space: nowrap; }
+  .label3d { font-size: 12px; font-weight: 600; color: #2a251f; background: rgba(255,250,243,.88); padding: 2px 7px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
+  #loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #f4e9da; font-size: 14px; }
+  @media (max-width: 760px) {
+    #info { left: 10px; top: 10px; padding: 7px 11px; max-width: calc(100vw - 20px); }
+    #gallery { max-width: calc(100vw - 24px); bottom: 12px; }
+  }
+</style>
+<script>
+  // Über einen Webserver: three.js aus dem Ordner vendor/ (schnell im WLAN, geht auch ohne Internet).
+  // Per Doppelklick geöffnet (file://) dürfen Module nicht lokal geladen werden – dann vom CDN.
+  (() => {
+    const base = location.protocol.startsWith('http') ? new URL('vendor/three/', location.href).href : 'https://cdn.jsdelivr.net/npm/three@0.187.0/';
+    const s = document.createElement('script'); s.type = 'importmap';
+    s.textContent = JSON.stringify({ imports: { three: base + 'build/three.module.js', 'three/addons/': base + 'examples/jsm/' } });
+    document.currentScript.after(s);
+  })();
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="loading">Raum wird eingerichtet …</div>
+
+<div id="info" class="glass">
+  <a id="zurueck" href="./">← Zur Startseite</a>
+  <h1 id="title">Kein Werk geladen</h1>
+  <div class="sub" id="sub">Unten ein anderes Werk wählen.</div>
+  <div class="meta" id="meta"></div>
+  <div id="ar"></div>
+</div>
+
+<div id="gallery" class="glass"><span class="hint">Werke werden geladen …</span></div>
+
+<script type="module">
+performance.mark('v-start');
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* =========================================================================
+   Grundgerüst
+   ========================================================================= */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;   // farbtreu für Kunstwerke
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+stage.appendChild(renderer.domElement);
+
+const labels = new CSS2DRenderer();
+labels.domElement.style.cssText = 'position:fixed;inset:0;pointer-events:none';
+document.body.appendChild(labels.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 40);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 0.35; controls.maxDistance = 5.2;
+controls.minPolarAngle = 0.95; controls.maxPolarAngle = 1.78;
+controls.minAzimuthAngle = -1.05; controls.maxAzimuthAngle = 1.05;
+controls.screenSpacePanning = true;
+
+/* =========================================================================
+   Der Raum nach Foto fotos_2/IMG_20240710_154151_600.jpg
+   Bildwand in einer Nische, links ein Kaminvorsprung mit großem Bild,
+   rechts das Fenster mit Gardinen, davor Ledersofa mit Kiefernrahmen,
+   Heizkörper, drei Deckenspots, Holzskulptur, Vitrine, Sessel.
+   Koordinaten in Metern: Bildwand bei z = 0, x nach rechts, z in den Raum.
+   ========================================================================= */
+const ROOM = { h: 2.85 };
+const X0 = -2.5, X1 = 1.3, Z1 = 4.6;           // linke Wand, rechte (Fenster-)Wand, Rückwand
+const NISCHE = { x0: -1.2, tiefe: 0.5 };          // Kaminvorsprung links: Vorderseite bei z = 0.5
+const ROOM_W = X1 - X0, ROOM_CX = (X0 + X1) / 2;
+// Handy/Tablet: kleinere Texturen und weniger Schatten – lädt schneller, läuft flüssiger
+const MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 820;
+const TEX = MOBILE ? 1024 : 2048;
+const rand = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(42);
+const ANISO = renderer.capabilities.getMaxAnisotropy();
+
+function texOf(c, { repeat = [1, 1], srgb = true } = {}) {
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat);
+  t.anisotropy = ANISO;
+  return t;
+}
+function canvasTex(w, h, draw, opts) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  return texOf(c, opts);
+}
+function noise(g, w, h, n, alpha, colors, size = [1, 1]) {
+  for (let i = 0; i < n; i++) {
+    g.globalAlpha = alpha * (0.4 + rand() * 0.6);
+    g.fillStyle = colors[i % colors.length];
+    g.fillRect(rand() * w, rand() * h, size[0] * (0.5 + rand()), size[1] * (0.5 + rand()));
+  }
+  g.globalAlpha = 1;
+}
+
+/* =========================================================================
+   PBR-Texturen
+   Jedes Material bekommt Farbe (map), Normalen (normalMap) und Rauheit
+   (roughnessMap). Ohne Dateien werden sie hier prozedural erzeugt; liegen
+   echte Texturen in texturen/ (siehe texturen/LIESMICH.md), ersetzen sie diese.
+   ========================================================================= */
+// Höhenbild (Graustufen) → Normalenkarte im OpenGL-Format (wie three.js sie erwartet)
+function heightToNormal(src, strength) {
+  const w = src.width, h = src.height;
+  const d = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), out = g.createImageData(w, h), o = out.data;
+  const H = (x, y) => d[((((y + h) % h) * w) + ((x + w) % w)) * 4];
+  const s = strength / 255;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const nx = -(H(x + 1, y) - H(x - 1, y)) * s, ny = (H(x, y + 1) - H(x, y - 1)) * s;
+    const l = 1 / Math.hypot(nx, ny, 1), i = (y * w + x) * 4;
+    o[i] = (nx * l * 0.5 + 0.5) * 255; o[i + 1] = (ny * l * 0.5 + 0.5) * 255; o[i + 2] = (l * 0.5 + 0.5) * 255; o[i + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+  return c;
+}
+// draw(gFarbe, gHöhe, gRauheit, Größe) zeichnet alle drei Karten auf einmal
+function pbrTex(size, draw, { repeat = [1, 1], strength = 2, normalSize = size, rough = 0.6, height = 0.5 } = {}) {
+  const mk = () => { const c = document.createElement('canvas'); c.width = c.height = size; return c; };
+  const cc = mk(), hc = mk(), rc = mk();
+  const gc = cc.getContext('2d'), gh = hc.getContext('2d', { willReadFrequently: true }), gr = rc.getContext('2d');
+  gc.fillStyle = '#fff'; gc.fillRect(0, 0, size, size);
+  const hv = Math.round(height * 255), rv = Math.round(rough * 255);
+  gh.fillStyle = `rgb(${hv},${hv},${hv})`; gh.fillRect(0, 0, size, size);
+  gr.fillStyle = `rgb(${rv},${rv},${rv})`; gr.fillRect(0, 0, size, size);
+  draw(gc, gh, gr, size);
+  let hn = hc;
+  if (normalSize !== size) { hn = document.createElement('canvas'); hn.width = hn.height = normalSize; hn.getContext('2d').drawImage(hc, 0, 0, normalSize, normalSize); }
+  return {
+    map: texOf(cc, { repeat }),
+    normalMap: texOf(heightToNormal(hn, strength * normalSize / 512), { repeat, srgb: false }),
+    roughnessMap: texOf(rc, { repeat, srgb: false }),
+  };
+}
+const grey = v => { v = Math.max(0, Math.min(255, Math.round(v * 255))); return `rgb(${v},${v},${v})`; };
+
+// Holz: Dielen (gap = Fugenfarbe) oder durchgehende Bretter (gap = null)
+function woodDraw({ base, grain, gap, planks, rough = [0.42, 0.6] }) {
+  return (gc, gh, gr, S) => {
+    const pw = S / planks, k = S / 2048;
+    for (let p = 0; p < planks; p++) {
+      let y = gap ? -rand() * 600 * k : 0;
+      while (y < S) {
+        const len = gap ? (500 + rand() * 900) * k : S;
+        const l = gap ? 0.88 + rand() * 0.16 : 0.97 + rand() * 0.06;
+        gc.fillStyle = `rgb(${base[0] * l | 0},${base[1] * l | 0},${base[2] * l | 0})`;
+        gc.fillRect(p * pw - (gap ? 0 : 1), y, pw + (gap ? 0 : 2), len);
+        gr.fillStyle = grey(rough[0] + rand() * (rough[1] - rough[0]));
+        gr.fillRect(p * pw, y, pw, len);
+        for (let n = 0; n < 26; n++) {
+          const x0 = p * pw + rand() * pw, amp = (2 + rand() * 5) * k * 2, ph = rand() * 6, path = new Path2D();
+          for (let yy = y; yy <= y + len; yy += 12 * k) { const x = x0 + Math.sin(yy * 0.006 / k + ph) * amp; yy === y ? path.moveTo(x, yy) : path.lineTo(x, yy); }
+          const dark = rand() > .5, a = 0.05 + rand() * 0.12, lw = (0.7 + rand() * 1.8) * k * 2;
+          gc.strokeStyle = dark ? grain[0] : grain[1]; gc.globalAlpha = a; gc.lineWidth = lw; gc.stroke(path);
+          // Maserung: Spätholz etwas erhaben, etwas glänzender
+          gh.strokeStyle = dark ? '#fff' : '#000'; gh.globalAlpha = a * 0.6; gh.lineWidth = lw; gh.stroke(path);
+          gr.strokeStyle = '#000'; gr.globalAlpha = a * 0.3; gr.stroke(path);
+          gc.globalAlpha = gh.globalAlpha = gr.globalAlpha = 1;
+        }
+        if (gap) {
+          const fw = 3 * k;
+          gc.globalAlpha = 0.6; gc.fillStyle = gap; gc.fillRect(p * pw, y, pw, fw); gc.globalAlpha = 1;
+          gh.fillStyle = '#000'; gh.fillRect(p * pw, y, pw, fw);
+          gr.fillStyle = grey(0.9); gr.fillRect(p * pw, y, pw, fw);
+        }
+        y += len;
+      }
+      if (gap) {
+        const fw = 3 * k;
+        gc.globalAlpha = 0.65; gc.fillStyle = gap; gc.fillRect(p * pw, 0, fw, S); gc.globalAlpha = 1;
+        gh.fillStyle = '#000'; gh.fillRect(p * pw, 0, fw, S);
+        gr.fillStyle = grey(0.9); gr.fillRect(p * pw, 0, fw, S);
+      }
+    }
+  };
+}
+
+// Dielenboden, honigfarben wie auf dem Foto – eine Kachel = 2,4 m, UVs der Flächen sind in Metern
+const FLOOR_TILE = 2.4;
+const floorSet = pbrTex(TEX, woodDraw({ base: [196, 140, 88], grain: ['#7a4c26', '#e2b47e'], gap: '#3a2716', planks: 12, rough: [0.38, 0.55] }),
+  { repeat: [1 / FLOOR_TILE, 1 / FLOOR_TILE], strength: 3, normalSize: TEX / 2, height: 0.7 });
+// Kiefer, geölt (Sofarahmen, Vitrine, Tisch, Sessel, Regal)
+const pineSet = pbrTex(1024, woodDraw({ base: [212, 146, 86], grain: ['#8a4c1e', '#f0bf84'], gap: null, planks: 5, rough: [0.45, 0.55] }), { strength: 2, normalSize: 512 });
+// Rauputz, sehr fein – Farbe kommt aus der Materialfarbe (Wandfarbe wählbar)
+const plasterSet = pbrTex(512, (gc, gh, gr, S) => {
+  noise(gc, S, S, 9000, 0.05, ['#d8d2c8', '#ffffff', '#cfc8bc'], [3, 3]);
+  for (let i = 0; i < 14000; i++) { gh.fillStyle = rand() > .5 ? 'rgba(255,255,255,.18)' : 'rgba(0,0,0,.18)'; gh.beginPath(); gh.arc(rand() * S, rand() * S, 0.8 + rand() * 2.2, 0, 7); gh.fill(); }
+  noise(gr, S, S, 3000, 0.08, ['#fff', '#bbb'], [4, 4]);
+}, { repeat: [1, 1], strength: 0.7, rough: 0.92 });
+// Glattleder mit Narben und Falten – Farbe kommt aus der Materialfarbe
+const leatherSet = pbrTex(1024, (gc, gh, gr, S) => {
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * S, y = rand() * S, r = 40 + rand() * 140, a = 0.06 + rand() * 0.12;
+    const gg = gc.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, `rgba(95,60,40,${a})`); gg.addColorStop(1, 'rgba(95,60,40,0)'); gc.fillStyle = gg; gc.fillRect(x - r, y - r, 2 * r, 2 * r);
+    const gs = gr.createRadialGradient(x, y, 0, x, y, r); gs.addColorStop(0, `rgba(0,0,0,${a})`); gs.addColorStop(1, 'rgba(0,0,0,0)'); gr.fillStyle = gs; gr.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  for (let i = 0; i < 40000; i++) { gh.fillStyle = rand() > .5 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.18)'; gh.beginPath(); gh.arc(rand() * S, rand() * S, 1 + rand() * 2.4, 0, 7); gh.fill(); }
+  for (let i = 0; i < 160; i++) {
+    let x = rand() * S, y = rand() * S, a = rand() * 6.28; const p = new Path2D(); p.moveTo(x, y);
+    for (let k = 0; k < 14; k++) { a += (rand() - .5) * 0.9; x += Math.cos(a) * 9; y += Math.sin(a) * 9; p.lineTo(x, y); }
+    gh.strokeStyle = 'rgba(0,0,0,.55)'; gh.lineWidth = 1.6; gh.stroke(p);
+    gc.strokeStyle = 'rgba(50,28,15,.28)'; gc.lineWidth = 1.2; gc.stroke(p);
+    gr.strokeStyle = 'rgba(255,255,255,.35)'; gr.lineWidth = 2.5; gr.stroke(p);
+  }
+}, { strength: 2.4, normalSize: 512, rough: 0.5 });
+// Cord: Rippen quer zur Fläche
+const cordSet = pbrTex(256, (gc, gh, gr, S) => {
+  for (let x = 0; x < S; x++) {
+    const v = 0.5 + 0.5 * Math.sin(x / S * Math.PI * 2 * 24);
+    gc.fillStyle = grey(0.62 + v * 0.38); gc.fillRect(x, 0, 1, S);
+    gh.fillStyle = grey(v); gh.fillRect(x, 0, 1, S);
+    gr.fillStyle = grey(0.8 + (1 - v) * 0.2); gr.fillRect(x, 0, 1, S);
+  }
+  noise(gc, S, S, 3000, 0.08, ['#000', '#fff'], [1, 3]);
+}, { strength: 3, rough: 0.9 });
+// Webstoff (Leinen, Kissen, Decken)
+const weaveSet = pbrTex(512, (gc, gh, gr, S) => {
+  noise(gc, S, S, 14000, 0.08, ['#c9c0b1', '#ffffff'], [4, 1]);
+  noise(gc, S, S, 9000, 0.06, ['#c9c0b1'], [1, 4]);
+  for (let y = 0; y < S; y += 4) for (let x = 0; x < S; x += 4) { gh.fillStyle = ((x + y) / 4) % 2 ? '#9a9a9a' : '#666'; gh.fillRect(x, y, 4, 4); }
+}, { repeat: [3, 3], strength: 1.2, rough: 0.95 });
+// Sesselbezug: dunkelblau mit kleinen rostroten Quadraten
+const chairFabricSet = pbrTex(512, (gc, gh, gr, S) => {
+  gc.fillStyle = '#1d2238'; gc.fillRect(0, 0, S, S);
+  noise(gc, S, S, 12000, 0.12, ['#2c3350', '#12162a'], [3, 1]);
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) { const x = c * 128 + (r % 2) * 64 + 28, y = r * 64 + 28; gc.fillStyle = '#9a5a3c'; gc.fillRect(x, y, 10, 10); }
+  for (let y = 0; y < S; y += 4) for (let x = 0; x < S; x += 4) { gh.fillStyle = ((x + y) / 4) % 2 ? '#999' : '#666'; gh.fillRect(x, y, 4, 4); }
+}, { repeat: [1.5, 1.5], strength: 1, rough: 0.95 });
+// Kelim-Teppich über der Sofalehne
+const kilimSet = pbrTex(512, (gc, gh, gr, S) => {
+  gc.fillStyle = '#5e2620'; gc.fillRect(0, 0, S, S);
+  for (let row = 0; row < 6; row++) for (let col = 0; col < 3; col++) {
+    const cx = 85 + col * 170, cy = 43 + row * 85;
+    gc.fillStyle = '#20264a'; gc.beginPath(); gc.moveTo(cx, cy - 36); gc.lineTo(cx + 60, cy); gc.lineTo(cx, cy + 36); gc.lineTo(cx - 60, cy); gc.fill();
+    gc.fillStyle = '#d7c6a2'; gc.beginPath(); gc.moveTo(cx, cy - 14); gc.lineTo(cx + 24, cy); gc.lineTo(cx, cy + 14); gc.lineTo(cx - 24, cy); gc.fill();
+  }
+  gc.strokeStyle = '#d7c6a2'; gc.lineWidth = 10; gc.strokeRect(10, 10, S - 20, S - 20);
+  noise(gc, S, S, 20000, 0.12, ['#000', '#fff'], [2, 2]);
+  for (let y = 0; y < S; y += 3) { gh.fillStyle = (y / 3) % 2 ? '#999' : '#666'; gh.fillRect(0, y, S, 3); }
+}, { strength: 1.4, rough: 0.95 });
+// Gebürstetes Aluminium (Spots)
+const brushedSet = pbrTex(256, (gc, gh, gr, S) => {
+  for (let i = 0; i < 1400; i++) { const y = rand() * S; gh.fillStyle = grey(0.3 + rand() * 0.4); gh.fillRect(0, y, S, 1); gr.fillStyle = grey(0.25 + rand() * 0.2); gr.fillRect(0, y, S, 1); }
+}, { strength: 0.6, rough: 0.3 });
+
+function windowTex(day) {
+  return canvasTex(512, 640, (g, W, H) => {
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    if (day) { grd.addColorStop(0, '#cfe0ee'); grd.addColorStop(0.6, '#e8eef2'); grd.addColorStop(1, '#9aa88a'); }
+    else { grd.addColorStop(0, '#060b1c'); grd.addColorStop(0.62, '#15213f'); grd.addColorStop(1, '#2b2a3a'); }
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    // Grün vor dem Fenster
+    g.fillStyle = day ? '#7d9467' : '#0b0f1c';
+    for (let i = 0; i < 40; i++) { g.globalAlpha = 0.25 + rand() * 0.4; g.beginPath(); g.arc(rand() * W, H * 0.45 + rand() * H * 0.6, 30 + rand() * 60, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+  }, { repeat: [1, 1] });
+}
+const winNight = windowTex(false), winDay = windowTex(true);
+winNight.wrapS = winNight.wrapT = winDay.wrapS = winDay.wrapT = THREE.ClampToEdgeWrapping;
+
+const blobTex = canvasTex(256, 256, (g, W, H) => {
+  const r = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+  r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.55, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, W, H);
+}, { srgb: false });
+blobTex.wrapS = blobTex.wrapT = THREE.ClampToEdgeWrapping;
+
+/* =========================================================================
+   Materialien
+   ========================================================================= */
+const std = (o) => new THREE.MeshStandardMaterial(o);
+const M = {
+  wall:    std({ color: '#ece3cf', ...plasterSet, roughness: 1 }),
+  ceil:    std({ color: '#f6f3ec', ...plasterSet, roughness: 1, emissive: new THREE.Color('#fffaf2'), emissiveIntensity: 0 }),
+  floor:   std({ ...floorSet, roughness: 1, color: '#ffffff' }),
+  trim:    std({ color: '#f4f1ea', roughness: 0.55 }),
+  pine:    std({ ...pineSet, roughness: 1, color: '#ffffff' }),
+  leather: new THREE.MeshPhysicalMaterial({ color: '#8a4a2a', ...leatherSet, roughness: 1, clearcoat: 0.25, clearcoatRoughness: 0.45, sheen: 0.2, sheenColor: new THREE.Color('#c58a62') }),
+  cordBlack: new THREE.MeshPhysicalMaterial({ color: '#25272c', ...cordSet, roughness: 1, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color('#5a5e68') }),
+  cordGrey:  new THREE.MeshPhysicalMaterial({ color: '#4c4e54', ...cordSet, roughness: 1, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color('#8a8e98') }),
+  fleece:  new THREE.MeshPhysicalMaterial({ color: '#232836', ...weaveSet, roughness: 1, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color('#4c5468') }),
+  kilim:   new THREE.MeshPhysicalMaterial({ ...kilimSet, roughness: 1, sheen: 0.6, sheenColor: new THREE.Color('#d9b38a'), side: THREE.DoubleSide }),
+  chairFab:new THREE.MeshPhysicalMaterial({ ...chairFabricSet, roughness: 1, sheen: 0.8, sheenColor: new THREE.Color('#5a6488') }),
+  alu:     std({ color: '#d4d6d8', ...brushedSet, metalness: 1, roughness: 1 }),
+  lens:    new THREE.MeshBasicMaterial({ color: '#4a4744' }),
+  radiator:std({ color: '#f5f3ee', roughness: 0.35 }),
+  sculpt:  std({ color: '#b07a40', ...leatherSet, roughness: 0.85, metalness: 0.25, normalScale: new THREE.Vector2(3, 3) }),
+  stone:   std({ color: '#d8d2c6', roughness: 0.75 }),
+  stone2:  std({ color: '#b9ad99', roughness: 0.85 }),
+  glass:   new THREE.MeshPhysicalMaterial({ color: '#e8f0f0', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false }),
+  sand:    std({ color: '#efe6d4', roughness: 0.9 }),
+  darkPrint: new THREE.MeshPhysicalMaterial({ color: '#3a3836', roughness: 0.5 }),
+  frameOak: std({ color: '#c49a62', ...pineSet, roughness: 1 }),
+  board:   std({ color: '#ecebe6', roughness: 0.8 }),
+  sheer:   std({ color: '#f6f3ec', map: weaveSet.map, roughness: 1, transparent: true, opacity: 0.8, side: THREE.DoubleSide, emissive: new THREE.Color('#fffaf0'), emissiveIntensity: 0.85, depthWrite: false }),
+  book1:   std({ color: '#2f4858', roughness: 0.8 }),
+  book2:   std({ color: '#b9a37f', roughness: 0.8 }),
+  book3:   std({ color: '#7a2e2a', roughness: 0.8 }),
+  book4:   std({ color: '#2d4a32', roughness: 0.8 }),
+  leaf:    std({ color: '#3f6a34', roughness: 0.6, side: THREE.DoubleSide }),
+  flower:  std({ color: '#e1b62a', roughness: 0.6 }),
+  flower2: std({ color: '#8a5aa8', roughness: 0.6 }),
+  stem:    std({ color: '#5b4a33', roughness: 0.8 }),
+  black:   std({ color: '#1d1b19', metalness: 0.6, roughness: 0.45 }),
+  window:  new THREE.MeshBasicMaterial({ map: winDay }),
+  blob:    new THREE.MeshBasicMaterial({ color: '#000', alphaMap: blobTex, transparent: true, opacity: 0.5, depthWrite: false }),
+};
+
+const room = new THREE.Group(); scene.add(room);
+function add(geo, mat, x, y, z, parent = room, cast = true) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+  m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
+}
+const RB = (w, h, d, r = 0.03, s = 4) => new RoundedBoxGeometry(w, h, d, s, r);
+// Fläche w × h mit UVs in Metern – so passen Putz und Dielen überall im selben Maßstab
+function plane(w, h) {
+  const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h);
+  return g;
+}
+const blob = (w, d, x, z, parent = room, op = 0.5) => {
+  const b = add(new THREE.PlaneGeometry(w, d), op === 0.5 ? M.blob : Object.assign(M.blob.clone(), { opacity: op }), x, 0.006, z, parent, false);
+  b.rotation.x = -Math.PI / 2; return b;
+};
+
+/* =========================================================================
+   Wände, Boden, Decke, Stuck
+   ========================================================================= */
+const H = ROOM.h;
+{ const f = add(plane(ROOM_W, Z1), M.floor, ROOM_CX, 0, Z1 / 2, room, false); f.rotation.x = -Math.PI / 2; }
+{ const c = add(plane(ROOM_W, Z1), M.ceil, ROOM_CX, H, Z1 / 2, room, false); c.rotation.x = Math.PI / 2; }
+// Bildwand in der Nische (z = 0)
+const NW = X1 - NISCHE.x0;
+add(plane(NW, H), M.wall, (NISCHE.x0 + X1) / 2, H / 2, 0, room, false);
+// Kaminvorsprung: Vorderseite (z = 0.5) und Seitenwange zur Nische
+add(plane(NISCHE.x0 - X0, H), M.wall, (X0 + NISCHE.x0) / 2, H / 2, NISCHE.tiefe, room, false);
+{ const s = add(plane(NISCHE.tiefe, H), M.wall, NISCHE.x0, H / 2, NISCHE.tiefe / 2, room, false); s.rotation.y = Math.PI / 2; }
+// linke Wand
+{ const l = add(plane(Z1 - NISCHE.tiefe, H), M.wall, X0, H / 2, (NISCHE.tiefe + Z1) / 2, room, false); l.rotation.y = Math.PI / 2; }
+// Rückwand hinter der Kamera
+{ const b = add(plane(ROOM_W, H), M.wall, ROOM_CX, H / 2, Z1, room, false); b.rotation.y = Math.PI; }
+// rechte Wand mit Fenster (Shape-UVs sind bereits Meter)
+const WIN = { z0: 0.22, z1: 1.68, y0: 0.62, y1: 2.6 };
+{
+  const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(Z1, 0); s.lineTo(Z1, H); s.lineTo(0, H); s.closePath();
+  const hole = new THREE.Path(); hole.moveTo(WIN.z0, WIN.y0); hole.lineTo(WIN.z0, WIN.y1); hole.lineTo(WIN.z1, WIN.y1); hole.lineTo(WIN.z1, WIN.y0); hole.closePath();
+  s.holes.push(hole);
+  // Lokales +x zeigt nach rotation.y = -90° in Welt-+z, die Vorderseite nach -x (in den Raum)
+  const rw = new THREE.Mesh(new THREE.ShapeGeometry(s), M.wall); rw.rotation.y = -Math.PI / 2; rw.position.set(X1, 0, 0);
+  rw.receiveShadow = rw.castShadow = true; room.add(rw);
+  const depth = 0.32, wz = (WIN.z0 + WIN.z1) / 2, ww = WIN.z1 - WIN.z0, wh = WIN.y1 - WIN.y0;
+  // Laibung
+  add(new THREE.BoxGeometry(depth, 0.02, ww), M.wall, X1 + depth / 2, WIN.y1 + 0.01, wz);
+  add(new THREE.BoxGeometry(depth, wh, 0.02), M.wall, X1 + depth / 2, WIN.y0 + wh / 2, WIN.z0 - 0.01);
+  add(new THREE.BoxGeometry(depth, wh, 0.02), M.wall, X1 + depth / 2, WIN.y0 + wh / 2, WIN.z1 + 0.01);
+  add(new THREE.BoxGeometry(depth + 0.06, 0.03, ww + 0.08), M.trim, X1 + depth / 2 - 0.03, WIN.y0 - 0.015, wz);
+  // Glas mit Außenansicht, Flügelrahmen
+  const gp = add(new THREE.PlaneGeometry(ww, wh), M.window, X1 + depth - 0.01, WIN.y0 + wh / 2, wz, room, false); gp.rotation.y = -Math.PI / 2;
+  const fx = X1 + depth - 0.04;
+  for (const dz of [-ww / 2 + 0.03, 0, ww / 2 - 0.03]) add(new THREE.BoxGeometry(0.06, wh, 0.06), M.trim, fx, WIN.y0 + wh / 2, wz + dz);
+  for (const dy of [0.03, wh * 0.74, wh - 0.03]) add(new THREE.BoxGeometry(0.06, 0.06, ww), M.trim, fx, WIN.y0 + dy, wz);
+  // Gardinen: bodenlange Voile-Bahnen in Falten, lassen das Licht weich durch
+  for (const [z0, z1] of [[0.04, 0.98], [0.9, 1.96]]) {
+    const cw = z1 - z0, ch = H - 0.1, g = new THREE.PlaneGeometry(cw, ch, 60, 1), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) / cw * Math.PI * 22) * 0.025);
+    g.computeVertexNormals();
+    const c = add(g, M.sheer, X1 - 0.1, ch / 2 + 0.02, (z0 + z1) / 2, room, false); c.rotation.y = -Math.PI / 2; c.receiveShadow = false; c.renderOrder = 2;
+  }
+  add(new THREE.BoxGeometry(0.04, 0.03, 2.1), M.trim, X1 - 0.1, H - 0.06, 1.0);
+}
+// Fußleisten
+add(new THREE.BoxGeometry(NW, 0.07, 0.014), M.trim, (NISCHE.x0 + X1) / 2, 0.035, 0.007);
+add(new THREE.BoxGeometry(NISCHE.x0 - X0, 0.07, 0.014), M.trim, (X0 + NISCHE.x0) / 2, 0.035, NISCHE.tiefe + 0.007);
+add(new THREE.BoxGeometry(0.014, 0.07, Z1), M.trim, X1 - 0.007, 0.035, Z1 / 2);
+add(new THREE.BoxGeometry(0.014, 0.07, Z1 - NISCHE.tiefe), M.trim, X0 + 0.007, 0.035, (Z1 + NISCHE.tiefe) / 2);
+
+// Stuckgesims (Altbau): Profil entlang aller Wände
+{
+  const prof = new THREE.Shape();
+  prof.moveTo(0, 0); prof.lineTo(0.02, 0); prof.lineTo(0.02, 0.025);
+  for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI / 2; prof.lineTo(0.02 + Math.sin(a) * 0.1, 0.025 + 0.11 - Math.cos(a) * 0.11); }
+  prof.lineTo(0.14, 0.145); prof.lineTo(0.15, 0.17); prof.lineTo(0, 0.17); prof.closePath();
+  const cornice = (x, z, len, rotY) => {
+    const g = new THREE.ExtrudeGeometry(prof, { depth: len, bevelEnabled: false });
+    const m = new THREE.Mesh(g, M.trim); m.castShadow = false; m.receiveShadow = true;
+    // Profil liegt in XY (x = Ausladung, y = Höhe), Extrusion entlang +z
+    m.position.set(x, H - 0.17, z); m.rotation.y = rotY; room.add(m);
+  };
+  // rotY: Ausladung (lokales x) zeigt in den Raum, die Leiste läuft entlang lokalem z
+  cornice(X1, 0, NW, -Math.PI / 2);                              // Bildwand, läuft nach -x
+  cornice(NISCHE.x0, NISCHE.tiefe, NISCHE.x0 - X0, -Math.PI / 2); // Kaminvorsprung
+  cornice(NISCHE.x0, 0, NISCHE.tiefe, 0);                         // Seitenwange, Ausladung +x
+  cornice(X1, Z1, Z1, Math.PI);                                  // rechte Wand, läuft nach -z
+  cornice(X0, NISCHE.tiefe, Z1 - NISCHE.tiefe, 0);                // linke Wand
+  cornice(X0, Z1, ROOM_W, Math.PI / 2);                          // Rückwand, läuft nach +x
+}
+
+/* =========================================================================
+   Möbel
+   ========================================================================= */
+/* ---- Heizkörper unter dem Bild, hinter dem Sofa (110 × 60 cm) ---- */
+{
+  const rx = 0.32, rw = 1.1, fins = 36, fin = new THREE.BoxGeometry(0.014, 0.56, 0.09);
+  const inst = new THREE.InstancedMesh(fin, M.radiator, fins); inst.castShadow = inst.receiveShadow = true;
+  const mtx = new THREE.Matrix4();
+  for (let i = 0; i < fins; i++) { mtx.makeTranslation(rx - rw / 2 + (i + 0.5) * rw / fins, 0.44, 0.085); inst.setMatrixAt(i, mtx); }
+  room.add(inst);
+  add(new THREE.BoxGeometry(rw, 0.012, 0.1), M.radiator, rx, 0.725, 0.085);
+  add(new THREE.BoxGeometry(rw, 0.56, 0.01), M.radiator, rx, 0.44, 0.04);
+  for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 8), M.radiator, rx + s * (rw / 2 - 0.05), 0.08, 0.06);
+}
+
+/* ---- Ledersofa mit Kiefernrahmen (172 × 84 cm, Sitz 42 cm, Lehne 80 cm) ---- */
+const sofa = new THREE.Group(); sofa.position.set(0.1, 0, 0.18); room.add(sofa);
+const SOFA = { w: 1.72, d: 0.84 };
+{
+  const W = SOFA.w, D = SOFA.d, P = M.pine;
+  // Wangen: kräftige Kiefernkästen mit Brettauflage
+  for (const s of [-1, 1]) {
+    const x = s * (W / 2 - 0.045);
+    add(new THREE.BoxGeometry(0.09, 0.56, D), P, x, 0.28, D / 2, sofa);
+    add(new THREE.BoxGeometry(0.11, 0.04, D + 0.04), P, x, 0.58, D / 2, sofa);
+  }
+  // Zarge vorn und hinten, Rückenrahmen
+  add(new THREE.BoxGeometry(W - 0.18, 0.12, 0.07), P, 0, 0.26, D - 0.035, sofa);
+  add(new THREE.BoxGeometry(W - 0.18, 0.12, 0.07), P, 0, 0.26, 0.035, sofa);
+  add(new THREE.BoxGeometry(W - 0.18, 0.56, 0.05), P, 0, 0.52, 0.025, sofa);
+  add(new THREE.BoxGeometry(W - 0.18, 0.05, 0.08), P, 0, 0.8, 0.04, sofa);
+  add(new THREE.BoxGeometry(W - 0.18, 0.02, D - 0.1), P, 0, 0.2, D / 2, sofa);
+  // Lederpolster: zwei Sitz-, zwei Rückenkissen
+  const cw = (W - 0.18) / 2;
+  for (const s of [-1, 1]) {
+    const x = s * cw / 2;
+    add(RB(cw - 0.01, 0.15, D - 0.18, 0.045, 5), M.leather, x, 0.285, D / 2 + 0.06, sofa);
+    const b = add(RB(cw - 0.01, 0.46, 0.15, 0.05, 5), M.leather, x, 0.58, 0.14, sofa); b.rotation.x = -0.12;
+  }
+  // links: schwarze Cordauflage und graues Cordkissen
+  add(RB(cw - 0.08, 0.03, D - 0.3, 0.012, 3), M.cordBlack, -cw / 2 + 0.02, 0.375, D / 2 + 0.08, sofa).rotation.y = 0.04;
+  const k1 = add(RB(0.42, 0.42, 0.12, 0.06, 5), M.cordGrey, -cw / 2 - 0.12, 0.6, 0.3, sofa); k1.rotation.set(-0.3, 0.35, 0.08);
+  // rechts: zusammengelegte dunkle Decke, Kelim über der Lehne
+  add(RB(0.6, 0.15, 0.48, 0.05, 4), M.fleece, cw / 2 + 0.02, 0.43, D / 2 + 0.06, sofa).rotation.y = -0.08;
+  // über die Oberkante des rechten Rückenkissens gelegt: hinten ein Stück hinunter, vorn bis zur Sitzfläche
+  {
+    const path = [[0.0, 0.74], [0.1, 0.835], [0.2, 0.8], [0.235, 0.62], [0.27, 0.43]].map(([z, y]) => new THREE.Vector2(z, y));
+    const curve = new THREE.SplineCurve(path), pts = curve.getSpacedPoints(30);
+    const tg = new THREE.PlaneGeometry(0.58, 1, 1, 30), tp = tg.attributes.position;
+    for (let i = 0; i < tp.count; i++) { const k = Math.round((0.5 - tp.getY(i)) * 30), q = pts[k]; tp.setY(i, q.y); tp.setZ(i, q.x + 0.008); }
+    tg.computeVertexNormals();
+    add(tg, M.kilim, cw / 2 + 0.05, 0, 0, sofa);
+  }
+  blob(W + 0.3, D + 0.3, 0, D / 2, sofa);
+}
+// angelehnte Rahmen und eine Platte links am Sofa
+{
+  const f1 = add(new THREE.BoxGeometry(0.04, 0.95, 0.7), M.frameOak, -0.86, 0.47, 0.55); f1.rotation.z = -0.12;
+  const f2 = add(new THREE.BoxGeometry(0.02, 1.05, 0.8), M.board, -0.9, 0.52, 0.5); f2.rotation.z = -0.1;
+}
+
+/* ---- Holzskulptur auf Sockel vor dem Fenster ---- */
+{
+  const g = new THREE.Group(); g.position.set(1.08, 0, 0.42); g.rotation.y = -0.5; room.add(g);
+  add(new THREE.BoxGeometry(0.34, 0.5, 0.34), M.pine, 0, 0.25, 0, g);
+  add(new THREE.CylinderGeometry(0.11, 0.14, 0.05, 24), M.sculpt, 0, 0.525, 0, g);
+  const body = [[0, 0], [0.05, 0], [0.04, 0.1], [0.09, 0.22], [0.07, 0.32], [0.035, 0.38], [0.05, 0.42], [0, 0.42]].map(p => new THREE.Vector2(p[0], p[1]));
+  const b = add(new THREE.LatheGeometry(body, 28), M.sculpt, 0, 0.55, 0, g); b.scale.z = 0.6;
+  // Kopf: flache Scheibe mit Öffnung
+  const head = add(new THREE.TorusGeometry(0.2, 0.07, 14, 40, Math.PI * 1.55), M.sculpt, 0.02, 1.14, 0, g);
+  head.scale.set(1.15, 0.85, 0.55); head.rotation.z = 0.35;
+  const crest = add(new THREE.SphereGeometry(0.2, 24, 16, 0, Math.PI), M.sculpt, 0.02, 1.2, 0, g); crest.scale.set(1.2, 0.55, 0.18); crest.rotation.x = -Math.PI / 2;
+}
+
+/* ---- Vitrine mit Glasplatte vor dem Kaminvorsprung ---- */
+{
+  const v = new THREE.Group(); v.position.set(-1.78, 0, NISCHE.tiefe + 0.24); room.add(v);
+  const W = 1.05, D = 0.42, Hh = 0.78, P = M.pine;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.06, Hh, 0.06), P, sx * (W / 2 - 0.03), Hh / 2, sz * (D / 2 - 0.03), v);
+  for (const sz of [-1, 1]) add(new THREE.BoxGeometry(W, 0.1, 0.04), P, 0, Hh - 0.05, sz * (D / 2 - 0.02), v);
+  for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.04, 0.1, D), P, sx * (W / 2 - 0.02), Hh - 0.05, 0, v);
+  add(new THREE.BoxGeometry(W - 0.08, 0.02, D - 0.08), M.sand, 0, Hh - 0.12, 0, v);
+  const gl = add(new THREE.BoxGeometry(W - 0.06, 0.008, D - 0.06), M.glass, 0, Hh - 0.002, 0, v, false); gl.renderOrder = 3;
+  add(new THREE.BoxGeometry(W - 0.1, 0.4, D - 0.1), P, 0, 0.2, 0, v);
+  // Sanduhr, Glaskugel, Steine, Schale, Bergkristall
+  const ug = new THREE.Group(); ug.position.set(-0.25, Hh, 0.02); v.add(ug);
+  for (const y of [0.01, 0.29]) add(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 24), P, 0, y, 0, ug);
+  for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; add(new THREE.CylinderGeometry(0.008, 0.008, 0.28, 8), P, Math.cos(a) * 0.045, 0.15, Math.sin(a) * 0.045, ug); }
+  const hg = [[0, 0.02], [0.035, 0.03], [0.04, 0.08], [0.006, 0.15], [0.04, 0.22], [0.035, 0.27], [0, 0.28]].map(p => new THREE.Vector2(p[0], p[1]));
+  add(new THREE.LatheGeometry(hg, 24), M.glass, 0, 0, 0, ug, false);
+  add(new THREE.ConeGeometry(0.03, 0.05, 20), M.sand, 0, 0.045, 0, ug);
+  add(new THREE.SphereGeometry(0.06, 32, 20), M.glass, 0.32, Hh + 0.1, -0.05, v, false);
+  add(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 20), M.stone2, 0.32, Hh + 0.02, -0.05, v);
+  for (const [x, z, s] of [[0.15, 0.05, 0.05], [0.45, 0.1, 0.04], [0.05, -0.08, 0.035]]) { const st = add(new THREE.SphereGeometry(s, 16, 12), M.stone, x, Hh + s * 0.45, z, v); st.scale.y = 0.55; }
+  const sh = add(new THREE.SphereGeometry(0.11, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#f0ece4', roughness: 0.6, side: THREE.DoubleSide }), 0.05, Hh + 0.07, 0.06, v);
+  sh.scale.set(1, 0.45, 0.7);
+  add(new THREE.IcosahedronGeometry(0.06, 0), M.glass, -0.45, Hh + 0.05, 0.05, v, false);
+  blob(W + 0.3, D + 0.3, 0, 0, v);
+}
+
+/* ---- großes dunkles Bild hinter Glas auf dem Kaminvorsprung ---- */
+{
+  const g = new THREE.Group(); g.position.set(-1.86, 1.72, NISCHE.tiefe); room.add(g);
+  const W = 1.0, Hh = 1.22;
+  add(new THREE.BoxGeometry(W, Hh, 0.025), M.frameOak, 0, 0, 0.0125, g);
+  add(new THREE.PlaneGeometry(W - 0.03, Hh - 0.03), M.darkPrint, 0, 0, 0.026, g, false);
+  const gl = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.02, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 3 });
+  add(new THREE.PlaneGeometry(W - 0.03, Hh - 0.03), gl, 0, 0, 0.03, g, false);
+}
+
+/* ---- Sessel im Vordergrund links (Kiefer, dunkelblauer Bezug) ---- */
+{
+  const c = new THREE.Group(); c.position.set(-1.55, 0, 1.6); c.rotation.y = 0.35; room.add(c);
+  const P = M.pine, W = 0.72, D = 0.7;
+  for (const s of [-1, 1]) {
+    add(new THREE.BoxGeometry(0.07, 0.62, 0.07), P, s * (W / 2 - 0.035), 0.31, -D / 2 + 0.035, c);
+    add(new THREE.BoxGeometry(0.07, 0.86, 0.07), P, s * (W / 2 - 0.035), 0.43, D / 2 - 0.035, c);
+    add(new THREE.BoxGeometry(0.09, 0.04, D + 0.02), P, s * (W / 2 - 0.035), 0.62, 0, c);
+    add(new THREE.BoxGeometry(0.05, 0.09, D - 0.1), P, s * (W / 2 - 0.035), 0.2, 0, c);
+  }
+  add(new THREE.BoxGeometry(W - 0.14, 0.08, 0.05), P, 0, 0.3, -D / 2 + 0.03, c);
+  add(RB(W - 0.14, 0.12, D - 0.1, 0.04, 4), M.chairFab, 0, 0.4, 0, c);
+  const back = add(RB(W - 0.14, 0.5, 0.11, 0.04, 4), M.chairFab, 0, 0.7, D / 2 - 0.08, c); back.rotation.x = 0.15;
+  blob(1.0, 1.0, 0, 0, c, 0.4);
+}
+
+/* ---- Esstisch im Vordergrund rechts mit Blumenstrauß ---- */
+{
+  const t = new THREE.Group(); t.position.set(0.55, 0, 2.75); room.add(t);
+  add(RB(1.5, 0.04, 0.85, 0.008, 2), M.pine, 0, 0.74, 0, t);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.BoxGeometry(0.06, 0.72, 0.06), M.pine, sx * 0.68, 0.36, sz * 0.36, t);
+  for (const sz of [-1, 1]) add(new THREE.BoxGeometry(1.3, 0.08, 0.03), M.pine, 0, 0.68, sz * 0.36, t);
+  const vase = add(new THREE.CylinderGeometry(0.045, 0.06, 0.2, 24), M.glass, 0.55, 0.86, -0.25, t, false);
+  for (let i = 0; i < 16; i++) {
+    const a = rand() * 6.28, r = rand() * 0.12, h = 0.25 + rand() * 0.2;
+    const s = add(new THREE.CylinderGeometry(0.003, 0.003, h, 4), M.stem, 0.55 + Math.cos(a) * r * 0.5, 0.86 + h / 2, -0.25 + Math.sin(a) * r * 0.5, t);
+    s.rotation.set(Math.sin(a) * r * 2, 0, -Math.cos(a) * r * 2);
+    add(new THREE.SphereGeometry(0.02 + rand() * 0.015, 10, 8), rand() > 0.4 ? M.flower : M.flower2, 0.55 + Math.cos(a) * r * 1.4, 0.86 + h, -0.25 + Math.sin(a) * r * 1.4, t);
+    const l = add(new THREE.SphereGeometry(1, 8, 6), M.leaf, 0.55 + Math.cos(a) * r, 0.86 + h * 0.6, -0.25 + Math.sin(a) * r, t); l.scale.set(0.04, 0.008, 0.02); l.rotation.set(rand(), a, rand());
+  }
+  blob(2.0, 1.3, 0, 0, t, 0.3);
+}
+
+/* ---- Rückwand: Tür zum Flur und Bücherregal (Kiefer) ---- */
+const hallMat = new THREE.MeshBasicMaterial({ color: '#cfc6b8' });
+{
+  const dx = -1.6, dw = 0.9, dh = 2.15;
+  const hall = add(new THREE.PlaneGeometry(dw, dh), hallMat, dx, dh / 2, Z1 - 0.004, room, false); hall.rotation.y = Math.PI;
+  add(new THREE.BoxGeometry(0.07, dh + 0.07, 0.03), M.trim, dx - dw / 2 - 0.035, dh / 2, Z1 - 0.015);
+  add(new THREE.BoxGeometry(0.07, dh + 0.07, 0.03), M.trim, dx + dw / 2 + 0.035, dh / 2, Z1 - 0.015);
+  add(new THREE.BoxGeometry(dw + 0.2, 0.07, 0.03), M.trim, dx, dh + 0.035, Z1 - 0.015);
+  const shelf = new THREE.Group(); shelf.position.set(0.3, 0, Z1 - 0.18); room.add(shelf);
+  for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(1.5, 0.025, 0.32), M.pine, 0, 0.08 + i * 0.4, 0, shelf);
+  for (const sx of [-0.75, 0.75]) add(new THREE.BoxGeometry(0.025, 2.1, 0.32), M.pine, sx, 1.05, 0, shelf);
+  const bookMats = [M.book1, M.book2, M.book3, M.book4, M.trim];
+  for (let i = 0; i < 5; i++) {
+    let x = -0.72;
+    while (x < 0.66) {
+      const w = 0.025 + rand() * 0.035, h = 0.22 + rand() * 0.1;
+      if (rand() > 0.88) { x += 0.12; continue; }
+      add(new THREE.BoxGeometry(w, h, 0.22), bookMats[(rand() * 5) | 0], x + w / 2, 0.095 + i * 0.4 + h / 2, 0.02, shelf);
+      x += w + 0.003;
+    }
+  }
+}
+
+/* =========================================================================
+   Licht
+   ========================================================================= */
+// Licht des Raums hängt in der Raumgruppe
+const hemi = new THREE.HemisphereLight('#eef2f6', '#b08a60', 1.1); room.add(hemi);
+// Sonne durch das Fenster rechts, von der Gardine gestreut: schwach und weich
+const sun = new THREE.DirectionalLight('#fff4e2', 1.2);
+sun.position.set(X1 + 4, 3.0, 0.8); sun.target.position.set(-0.6, 0, 1.6); room.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(TEX, TEX);
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 14 }); sun.shadow.bias = -0.0005; sun.shadow.radius = 8;
+// Aufhellung vom Fenster (Gardine leuchtet) und von der Decke
+const winFill = new THREE.PointLight('#fff6ea', 6, 0, 2); winFill.position.set(X1 - 0.4, 1.7, 0.95); room.add(winFill);
+const ceilFill = new THREE.PointLight('#ffe9d0', 3, 0, 2); ceilFill.position.set(-0.4, 2.5, 2.4); room.add(ceilFill);
+
+// Drei Deckenspots (Stangen mit gebürsteten Köpfen) in einer Reihe parallel zur Bildwand
+const SPOT_Z = 0.95, SPOT_Y = H - 0.27;
+const spotHeads = [];
+function spotFixture(x, aim) {
+  add(new THREE.CylinderGeometry(0.05, 0.05, 0.008, 32), M.alu, x, H - 0.004, SPOT_Z, room, false);
+  add(new THREE.CylinderGeometry(0.005, 0.005, 0.24, 8), M.alu, x, H - 0.13, SPOT_Z, room, false);
+  const head = new THREE.Group(); head.position.set(x, SPOT_Y, SPOT_Z); room.add(head);
+  const shell = [[0, -0.07], [0.03, -0.065], [0.046, -0.03], [0.048, 0.01], [0.044, 0.04], [0.04, 0.045], [0, 0.045]].map(p => new THREE.Vector2(p[0], p[1]));
+  const sg = new THREE.LatheGeometry(shell, 32); sg.rotateX(Math.PI / 2);    // Öffnung nach +z: lookAt richtet die Öffnung aufs Ziel
+  const m = new THREE.Mesh(sg, M.alu); m.castShadow = false; head.add(m);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.036, 24), M.lens); lens.position.z = 0.046; head.add(lens);
+  head.lookAt(aim);
+  spotHeads.push(head);
+  return head;
+}
+const lensOn = new THREE.MeshBasicMaterial({ color: '#fff3dc' });
+const picHead = spotFixture(0, new THREE.Vector3(0, 1.75, 0));
+spotFixture(0.6, new THREE.Vector3(0.75, 1.1, 0));
+spotFixture(1.08, new THREE.Vector3(1.15, 0.9, 0.3));
+// Bildlicht: der vordere Spot leuchtet das Werk an
+const picSpot = new THREE.SpotLight('#fff0dd', 10, 0, 0.5, 0.7, 2);
+picSpot.position.set(0, SPOT_Y, SPOT_Z); scene.add(picSpot, picSpot.target);
+picSpot.castShadow = true; picSpot.shadow.mapSize.set(TEX, TEX); picSpot.shadow.bias = -0.00015; picSpot.shadow.normalBias = 0.003; picSpot.shadow.radius = 4; picSpot.shadow.camera.near = 0.3;
+// die beiden anderen Spots: abends Streiflicht auf Wand, Sofa und Skulptur
+const wallSpots = [[0.6, new THREE.Vector3(0.75, 1.1, 0)], [1.08, new THREE.Vector3(1.15, 0.9, 0.3)]].map(([x, t]) => {
+  const s = new THREE.SpotLight('#ffe8cc', 0, 0, 0.45, 0.8, 2); s.position.set(x, SPOT_Y, SPOT_Z); s.target.position.copy(t);
+  s.castShadow = !MOBILE; s.shadow.mapSize.set(512, 512); s.shadow.bias = -0.0005; s.shadow.radius = 4;
+  room.add(s, s.target); return s;
+});
+
+/* =========================================================================
+   Stimmung, Wandfarbe, Spiegelungen
+   ========================================================================= */
+const pmrem = new THREE.PMREMGenerator(renderer);
+let envRT = null;
+let mood = 'tag', picLightOn = true;
+
+const ROOMS = {
+  wohnzimmer: {
+    label: 'Wohnzimmer', wall: M.wall, defaultMood: 'tag',
+    walls: [['Cremeweiß (wie im Foto)', '#ece3cf'], ['Altweiß', '#f1ece2'], ['Greige', '#cfc3b1'], ['Salbei', '#a6ae98'], ['Nachtblau', '#34405a']],
+    scale: 'Zum Größenvergleich: Ledersofa 172 cm breit, Rückenlehne 80 cm hoch · Heizkörper 110 cm · Raumhöhe 285 cm',
+    sitLabel: 'Vom Sessel',
+    // Unterkante ≥ 22 cm über der Sofalehne (80 cm)
+    hang: H => Math.max(1.62, 0.8 + 0.22 + H / 2),
+    views: { raum: [[-1.15, 1.6, 4.2], [0.05, 1.4, 0.35]], sitz: [[-1.45, 1.15, 1.75], null] },
+    dim: () => dimLine(new THREE.Vector3(0.1 - SOFA.w / 2, 0.02, 0.18 + SOFA.d + 0.06), new THREE.Vector3(0.1 + SOFA.w / 2, 0.02, 0.18 + SOFA.d + 0.06), `Sofa ${Math.round(SOFA.w * 100)} cm`, new THREE.Vector3(0, 0.03, 0)),
+    mood: abend => livingMood(abend),
+  },
+};
+const roomKey = 'wohnzimmer';
+const cur = () => ROOMS[roomKey];
+
+function applyMood() {
+  const abend = mood === 'abend';
+  cur().mood(abend);
+  picSpot.intensity = picLightOn ? (abend ? 14 : 9) : 0;
+  picHead.children[1].material = picLightOn ? lensOn : M.lens;
+  renderer.toneMappingExposure = abend ? 0.85 : 0.8;
+  scene.background = new THREE.Color(abend ? '#120e0b' : '#d9dfe6');
+  rebuildEnv();
+}
+
+function livingMood(abend) {
+  M.window.map = abend ? winNight : winDay; M.window.needsUpdate = true;
+  M.sheer.emissiveIntensity = abend ? 0.02 : 0.85; M.sheer.opacity = abend ? 0.92 : 0.8;
+  hallMat.color.set(abend ? '#d9a76f' : '#cfc6b8');
+  M.ceil.emissiveIntensity = abend ? 0 : 0.12;
+  hemi.color.set(abend ? '#5a5f7a' : '#eef2f6'); hemi.groundColor.set(abend ? '#3a2818' : '#b08a60');
+  hemi.intensity = abend ? 0.3 : 1.1;
+  sun.intensity = abend ? 0 : 1.2;
+  winFill.intensity = abend ? 0 : 6;
+  ceilFill.intensity = abend ? 0.6 : 3;
+  wallSpots.forEach(s => s.intensity = abend ? 9 : 0);
+  spotHeads.slice(1).forEach(h => h.children[1].material = abend ? lensOn : M.lens);
+}
+
+function setRoom() {
+  setMood('abend');
+  placeArtwork();
+  setView('raum');
+}
+
+function setMood(m) {
+  mood = m;
+  applyMood();
+}
+
+function rebuildEnv() {
+  const hidden = [];
+  if (artwork) { artwork.visible = false; hidden.push(artwork); }
+  dimGroup.visible = false;
+  scene.environment = null;
+  if (envRT) envRT.dispose();
+  // Aufnahmepunkt nahe der Bildwand: so spiegelt das Glas, was ihm gegenüber liegt
+  envRT = pmrem.fromScene(scene, 0.01, 0.05, 20, { size: 256, position: new THREE.Vector3(0.1, 1.5, 0.9) });
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = mood === 'abend' ? 0.5 : 0.45;
+  hidden.forEach(o => o.visible = true);
+  dimGroup.visible = dimsOn;
+}
+
+/* ---- Echte PBR-Texturen aus texturen/ (optional, ersetzen die prozeduralen) ---- */
+const texLoader = new THREE.TextureLoader();
+async function echtePBR() {
+  if (!location.protocol.startsWith('http')) return;
+  let man;
+  try { const r = await fetch('texturen/manifest.json', { cache: 'no-store' }); if (!r.ok) return; man = await r.json(); } catch { return; }
+  // Name im Manifest → Materialien; "tönen": Materialfarbe bleibt (Wandfarbe wählbar)
+  const ziele = { boden: [[M.floor], false], putz: [[M.wall], true], decke: [[M.ceil], true], leder: [[M.leather], false], kiefer: [[M.pine, M.frameOak], false], cord: [[M.cordBlack, M.cordGrey], true] };
+  let geaendert = false;
+  for (const [name, [mats, toenen]] of Object.entries(ziele)) {
+    const d = man[name]; if (!d) continue;
+    const rep = d.wiederholung ? [].concat(d.wiederholung, d.wiederholung).slice(0, 2) : d.kachel_m ? [1 / d.kachel_m, 1 / d.kachel_m] : [1, 1];
+    const load = async (f, srgb) => {
+      if (!f) return null;
+      try {
+        const t = await texLoader.loadAsync(`texturen/${name}/${f}`);
+        if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = ANISO; return t;
+      } catch (e) { console.warn('Textur fehlt:', name, f); return null; }
+    };
+    const [map, normalMap, roughnessMap, aoMap] = await Promise.all([load(d.farbe, true), load(d.normal), load(d.rauheit), load(d.ao)]);
+    for (const m of mats) {
+      if (map) { m.map = map; if (!toenen) m.color.set('#ffffff'); }
+      if (normalMap) m.normalMap = normalMap;
+      if (roughnessMap) { m.roughnessMap = roughnessMap; m.roughness = 1; }
+      if (aoMap) m.aoMap = aoMap;
+      m.needsUpdate = true; geaendert = true;
+    }
+  }
+  if (geaendert) rebuildEnv();
+}
+
+/* =========================================================================
+   Werk laden & aufhängen
+   ========================================================================= */
+let artwork = null, artInfo = null, heightOffset = 0, current = null;
+const loader = new GLTFLoader();
+const dimGroup = new THREE.Group(); scene.add(dimGroup);
+let dimsOn = false;
+
+function displayGlass(museum) {
+  return new THREE.MeshPhysicalMaterial({
+    name: 'Deckglas', color: 0x000000, metalness: 0, roughness: 0.015, ior: 1.52, specularIntensity: 1,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: museum ? 0.6 : 4,
+  });
+}
+
+function hangHeight(H) {
+  let cy = cur().hang(H);
+  if (cy + H / 2 > ROOM.h - 0.12) cy = ROOM.h - 0.12 - H / 2;
+  return cy + heightOffset;
+}
+
+function placeArtwork() {
+  if (!artwork) return;
+  const H = artInfo.size.y;
+  artwork.position.set(0, hangHeight(H), 0.003);
+  artwork.updateMatrixWorld(true);
+  const c = artwork.position;
+  picSpot.target.position.set(0, c.y, 0);
+  picHead.lookAt(0, c.y, 0);
+  const dist = picSpot.position.distanceTo(new THREE.Vector3(0, c.y, 0));
+  picSpot.angle = Math.min(0.9, Math.atan((Math.max(artInfo.size.x, H) * 0.62 + 0.25) / dist));
+  updateDims();
+}
+
+async function loadModel(url, entry = null) {
+  const gltf = await loader.loadAsync(url);
+  if (artwork) { scene.remove(artwork); artwork.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); }
+  artwork = gltf.scene;
+  let data = null;
+  artwork.traverse(o => {
+    if (o.userData && o.userData.rahmen_cm && !data) data = o.userData;
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m => { for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) m[k].anisotropy = renderer.capabilities.getMaxAnisotropy(); });
+      if (o.material.name === 'Deckglas') {
+        const museum = (data && data.glas === 'museum') || o.material.opacity < 0.05;
+        o.material = displayGlass(museum); o.castShadow = false; o.renderOrder = 10;
+      }
+    }
+  });
+  const box = new THREE.Box3().setFromObject(artwork);
+  const size = box.getSize(new THREE.Vector3());
+  // Modell so verschieben, dass die Rückseite an der Wand liegt und die Mitte im Ursprung
+  const ctr = box.getCenter(new THREE.Vector3());
+  artwork.children.forEach(ch => { ch.position.x -= ctr.x; ch.position.y -= ctr.y; ch.position.z -= box.min.z; });
+  const wrap = new THREE.Group(); wrap.add(artwork); artwork = wrap;
+  artInfo = { size, data: data || {}, entry };
+  scene.add(artwork);
+  placeArtwork();
+  showInfo();
+  rebuildEnv();
+  setView(current ? 'keep' : 'raum');
+  current = url;
+}
+
+function showInfo() {
+  const d = artInfo.data, e = artInfo.entry || {};
+  const t = e.titel || d.titel || 'Unbenanntes Werk';
+  document.getElementById('title').textContent = t;
+  const R = d.rahmen_cm || [artInfo.size.x * 100, artInfo.size.y * 100].map(v => Math.round(v * 10) / 10);
+  const parts = [];
+  if (e.jahr) parts.push(e.jahr);
+  if (e.technik) parts.push(e.technik);
+  document.getElementById('sub').textContent = parts.join(' · ');
+  // eine kompakte Zeile: Motivgröße · Rahmenaußenmaß · Preis
+  const bits = [];
+  bits.push(d.bild_cm ? `${d.bild_cm.map(fmt).join(' × ')} cm, gerahmt ${R.map(fmt).join(' × ')} cm` : `${R.map(fmt).join(' × ')} cm`);
+  if (e.preis) bits.push(`<b>${String(e.preis).match(/[€$]/) ? e.preis : e.preis + ' €'}</b>`);
+  document.getElementById('meta').innerHTML = bits.join(' · ');
+  setupAR(e);
+}
+const fmt = v => (Math.round(v * 10) / 10).toLocaleString('de-DE');
+
+function setupAR(e) {
+  const box = document.getElementById('ar'); box.innerHTML = ''; box.style.display = 'none';
+  if (!e || !e.usdz || !location.protocol.startsWith('http')) return;
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(navigator.userAgent);
+  const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>');
+  if (isIOS) {
+    const a = document.createElement('a');
+    if (!a.relList || !a.relList.supports || !a.relList.supports('ar')) {
+      // z. B. Firefox oder ein App-interner Browser: dort gibt es kein AR Quick Look
+      box.innerHTML = '<div class="arhint">Für „An meiner Wand ansehen“ diese Seite bitte in Safari öffnen.</div>';
+      box.style.display = 'block';
+      return;
+    }
+    a.rel = 'ar';
+    a.href = new URL('modelle/' + e.usdz, location.href).href + (e.version ? '?v=' + e.version : '') + '#allowsContentScaling=0';
+    // Safari öffnet AR Quick Look nur, wenn der Link genau ein <img> enthält und sonst nichts –
+    // mit zusätzlichem Text lädt er die Datei herunter. Die Beschriftung kommt deshalb per CSS (::after).
+    a.className = 'arbtn';
+    const img = document.createElement('img'); img.src = icon; img.alt = 'An meiner Wand ansehen';
+    a.appendChild(img);
+    box.appendChild(a); box.style.display = 'block';
+  } else if (isAndroid && e.glb) {
+    const file = new URL('modelle/' + e.glb, location.href).href;
+    const a = document.createElement('a');
+    a.href = `intent://arvr.google.com/scene-viewer/1.0?file=${encodeURIComponent(file)}&mode=ar_preferred&enable_vertical_placement=true&resizable=false&title=${encodeURIComponent(e.titel || '')}#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(location.href)};end;`;
+    a.innerHTML = `<img src="${icon}" alt="">An meiner Wand ansehen`;
+    box.appendChild(a); box.style.display = 'block';
+  }
+}
+
+/* ---- Maßlinien ---- */
+const lineMat = new THREE.LineBasicMaterial({ color: '#2a251f' });
+function dimLine(a, b, text, tick) {
+  const pts = [a, b, a.clone().add(tick), a.clone().sub(tick), b.clone().add(tick), b.clone().sub(tick)];
+  const g = new THREE.BufferGeometry().setFromPoints([pts[0], pts[1], pts[2], pts[3], pts[4], pts[5]]);
+  const l = new THREE.LineSegments(g, lineMat); dimGroup.add(l);
+  const div = document.createElement('div'); div.className = 'label3d'; div.textContent = text;
+  const lab = new CSS2DObject(div); lab.position.copy(a).lerp(b, 0.5); dimGroup.add(lab);
+}
+function updateDims() {
+  dimGroup.children.slice().forEach(c => { dimGroup.remove(c); if (c.element) c.element.remove(); if (c.geometry) c.geometry.dispose(); });
+  if (!artwork) return;
+  const { x: W, y: H } = artInfo.size, c = artwork.position, z = 0.03;
+  dimLine(new THREE.Vector3(-W / 2, c.y + H / 2 + 0.07, z), new THREE.Vector3(W / 2, c.y + H / 2 + 0.07, z), `${fmt(W * 100)} cm`, new THREE.Vector3(0, 0.025, 0));
+  dimLine(new THREE.Vector3(W / 2 + 0.07, c.y - H / 2, z), new THREE.Vector3(W / 2 + 0.07, c.y + H / 2, z), `${fmt(H * 100)} cm`, new THREE.Vector3(0.025, 0, 0));
+  cur().dim();
+  dimLine(new THREE.Vector3(-W / 2 - 0.07, 0, z), new THREE.Vector3(-W / 2 - 0.07, c.y - H / 2, z), `Unterkante ${fmt((c.y - H / 2) * 100)} cm`, new THREE.Vector3(0.025, 0, 0));
+  dimGroup.visible = dimsOn;
+}
+
+/* =========================================================================
+   Kamera
+   ========================================================================= */
+let camAnim = null;
+function setView(v) {
+  const cy = artwork ? artwork.position.y : 1.5, H = artInfo ? artInfo.size.y : 0.8, W = artInfo ? artInfo.size.x : 0.6;
+  const fov = THREE.MathUtils.degToRad(camera.fov);
+  const fitDist = Math.max(H * 1.5, W * 1.5 / camera.aspect) / (2 * Math.tan(fov / 2));
+  let pos, tgt;
+  if (v === 'keep') return;
+  if (v === 'raum' || v === 'sitz') {
+    const [p, t] = cur().views[v];
+    pos = new THREE.Vector3(...p); tgt = t ? new THREE.Vector3(...t) : new THREE.Vector3(0, cy - 0.1, 0);
+  }
+  if (v === 'nah') { tgt = new THREE.Vector3(0, cy, 0); pos = new THREE.Vector3(0, cy, Math.max(0.7, fitDist)); }
+  if (v === 'schraeg') { tgt = new THREE.Vector3(0, cy, 0); pos = new THREE.Vector3(-Math.max(0.9, fitDist * 0.8), cy + 0.05, Math.max(0.9, fitDist * 0.75)); }
+  camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, s: performance.now() };
+}
+
+function clampCamera() {
+  const p = camera.position;
+  p.x = THREE.MathUtils.clamp(p.x, X0 + 0.25, X1 - 0.25);
+  p.y = THREE.MathUtils.clamp(p.y, 0.35, ROOM.h - 0.3);
+  p.z = THREE.MathUtils.clamp(p.z, 0.3, Z1 - 0.2);
+  if (p.x < NISCHE.x0 + 0.2) p.z = Math.max(p.z, NISCHE.tiefe + 0.3);   // nicht in den Kaminvorsprung
+  const t = controls.target;
+  t.x = THREE.MathUtils.clamp(t.x, X0 + 0.4, X1 - 0.4); t.y = THREE.MathUtils.clamp(t.y, 0.3, ROOM.h - 0.3); t.z = THREE.MathUtils.clamp(t.z, 0, Z1 - 1);
+}
+
+/* =========================================================================
+   Bedienelemente
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const gallery = $('gallery');
+const items = [];
+function renderGallery(activeUrl) {
+  gallery.innerHTML = '';
+  for (const it of items) {
+    const b = document.createElement('button'); b.className = 'thumb'; b.title = it.titel; b.setAttribute('aria-label', it.titel);
+    if (it.thumb) { const im = document.createElement('img'); im.src = it.thumb; im.alt = ''; im.loading = 'lazy'; im.draggable = false; b.appendChild(im); }
+    else b.textContent = it.titel;
+    if (it.url === activeUrl) { b.classList.add('on'); requestAnimationFrame(() => b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })); }
+    b.onclick = () => select(it);
+    gallery.appendChild(b);
+  }
+}
+async function select(it) {
+  try {
+    $('loading').textContent = 'Lade Werk …'; $('loading').style.display = '';
+    await loadModel(it.url, it.entry); performance.mark('v-werk-da');
+    renderGallery(it.url);
+    const q = new URLSearchParams(location.search);
+    if (it.entry && it.entry.id && location.protocol.startsWith('http')) { q.set('werk', it.entry.id); history.replaceState(null, '', '?' + q); }
+  } catch (e) { console.error(e); alert('Modell konnte nicht geladen werden: ' + e.message); }
+  $('loading').style.display = 'none';
+}
+function addFiles(files) {
+  let first = null;
+  for (const f of files) {
+    if (!/\.(glb|gltf)$/i.test(f.name)) continue;
+    const it = { titel: f.name.replace(/\.(glb|gltf)$/i, ''), url: URL.createObjectURL(f), entry: null };
+    items.push(it); first = first || it;
+  }
+  if (first) select(first); else renderGallery(current);
+}
+/* =========================================================================
+   Start
+   ========================================================================= */
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h); labels.setSize(w, h);
+  camera.aspect = w / h; camera.fov = w / h < 0.8 ? 62 : 50; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+performance.mark('v-szene-gebaut');
+setRoom();
+echtePBR();
+performance.mark('v-raum-gesetzt');
+camAnim = null; { const [p, t] = cur().views.raum; camera.position.set(...p); controls.target.set(...t); }
+
+renderer.setAnimationLoop(() => {
+    if (camAnim) {
+    const k = Math.min(1, (performance.now() - camAnim.s) / 900), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update(); clampCamera();
+  renderer.render(scene, camera); labels.render(scene, camera);
+  if (!window.__ersterFrame) { window.__ersterFrame = 1; performance.mark('v-erster-frame'); }
+});
+$('loading').style.display = 'none';
+
+(async () => {
+  const want = new URLSearchParams(location.search).get('werk');
+  const direct = new URLSearchParams(location.search).get('modell');
+  try {
+    const r = await fetch('modelle/manifest.json', { cache: 'no-store' });
+    if (r.ok) {
+      const m = await r.json();
+      let thumbs = {};
+      try { const w = await (await fetch('inhalt/werke.json')).json(); for (const x of w.werke) if (x.modell && x.bild) thumbs[x.modell] = 'inhalt/' + x.bild; } catch {}
+      for (const e of (m.werke || [])) items.push({ titel: e.titel || e.id, url: 'modelle/' + e.glb + (e.version ? '?v=' + e.version : ''), entry: e, thumb: thumbs[e.id] });
+    }
+  } catch { /* file:// oder kein Manifest */ }
+  if (direct) items.unshift({ titel: direct.split('/').pop(), url: direct, entry: null });
+  renderGallery(null);
+  const start = items.find(i => i.entry && i.entry.id === want) || items[0];
+  if (start) select(start);
+})();
+
+window.__viewer = { scene, camera, controls, setView, loadModel, applyMood, setRoom, setMood };
+</script>
+<script>
+// Rückweg: zurück zum Werk in der Galerie der Startseite
+{ const nr = new URLSearchParams(location.search).get('nr');
+  const z = document.getElementById('zurueck');
+  if (nr) z.href = './?werk=' + encodeURIComponent(nr) + '#galerie';
+  z.addEventListener('click', e => { let von = null; try { von = document.referrer && new URL(document.referrer); } catch {}
+    if (von && von.origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } }); }
+</script>
+</body>
+</html>

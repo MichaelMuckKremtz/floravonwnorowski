@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="tdm-reservation" content="1">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rahmen-Generator · Bild → 3D-Modell (GLB + USDZ)</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f6f3ee; --panel: #ffffff; --ink: #24211d; --muted: #7a736a;
+    --line: #e4ded5; --accent: #8a5a2b; --accent-ink: #fff; --warn: #a8641a; --err: #b0362c; --ok: #3f7a4a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: 14px; }
+  header { padding: 18px 24px 10px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr); gap: 16px; padding: 0 24px 24px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } #previewWrap { position: relative !important; top: 0 !important; height: 60vh !important; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  #drop { padding: 18px; text-align: center; border: 2px dashed #d6cdbf; border-radius: 12px; background: #fbf9f6; transition: .15s; }
+  #drop.over { border-color: var(--accent); background: #f5ece1; }
+  #drop strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  #drop span { color: var(--muted); }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 0; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: #cbbfae; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.primary:hover { background: #774b20; }
+  button:disabled { opacity: .45; cursor: default; }
+  label.inline { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
+  select, input { font: inherit; color: var(--ink); }
+  .spacer { flex: 1; }
+  #tableWrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 1050px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 4px 4px; border-bottom: 1px solid #f0ebe4; vertical-align: middle; }
+  tr.sel td { background: #f8f1e8; }
+  tr { cursor: pointer; }
+  td input, td select { width: 100%; border: 1px solid transparent; background: transparent; padding: 5px 6px; border-radius: 6px; }
+  td input:hover, td select:hover { border-color: var(--line); }
+  td input:focus, td select:focus { border-color: var(--accent); outline: none; background: #fff; }
+  td.n input { width: 62px; text-align: right; }
+  td.status { font-size: 12px; min-width: 170px; color: var(--muted); line-height: 1.35; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
+  td.act { white-space: nowrap; }
+  td.act button { padding: 4px 8px; font-size: 12px; }
+  .thumb { width: 38px; height: 38px; object-fit: cover; border-radius: 4px; display: block; background: #eee; }
+  .empty { padding: 28px; color: var(--muted); text-align: center; }
+  #previewWrap { position: sticky; top: 12px; height: calc(100vh - 100px); min-height: 420px; overflow: hidden; display: flex; flex-direction: column; }
+  #preview { flex: 1; position: relative; border-radius: 12px 12px 0 0; overflow: hidden; }
+  #preview canvas { display: block; width: 100%; height: 100%; }
+  #previewInfo { padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); min-height: 42px; }
+  #previewInfo b { color: var(--ink); font-weight: 600; }
+  .viewBtns { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+  .viewBtns button { background: rgba(255,255,255,.85); backdrop-filter: blur(6px); font-size: 12px; padding: 5px 9px; }
+  #log { font-size: 12px; color: var(--muted); padding: 0 2px; min-height: 18px; }
+  details { margin-top: 14px; }
+  details summary { cursor: pointer; color: var(--muted); }
+  details .help { padding: 8px 4px; color: var(--ink); line-height: 1.55; }
+  details code { background: #f1ece5; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #e9f2ea; color: var(--ok); }
+  .pill.off { background: #f1ece5; color: var(--muted); }
+</style>
+<script>
+  // Über einen Webserver: three.js aus dem Ordner vendor/ (schnell im WLAN, geht auch ohne Internet).
+  // Per Doppelklick geöffnet (file://) dürfen Module nicht lokal geladen werden – dann vom CDN.
+  (() => {
+    const base = location.protocol.startsWith('http') ? new URL('vendor/three/', location.href).href : 'https://cdn.jsdelivr.net/npm/three@0.187.0/';
+    const s = document.createElement('script'); s.type = 'importmap';
+    s.textContent = JSON.stringify({ imports: { three: base + 'build/three.module.js', 'three/addons/': base + 'examples/jsm/' } });
+    document.currentScript.after(s);
+  })();
+</script>
+</head>
+<body>
+<header>
+  <h1>Rahmen-Generator</h1>
+  <p>Aus Bilddatei und Maßtabelle werden gerahmte 3D-Modelle für Web (GLB) und iPhone-AR (USDZ).</p>
+  <span class="spacer"></span>
+  <span id="serverPill" class="pill off">lokaler Server: nicht verbunden</span>
+</header>
+
+<main>
+  <section>
+    <div id="drop" class="card">
+      <strong>Bilder und Tabelle hierher ziehen</strong>
+      <span>JPG/PNG plus Tabelle als CSV oder Excel (.xlsx) · oder
+        <button id="pickBtn" type="button">Dateien wählen …</button></span>
+      <input id="fileInput" type="file" multiple accept="image/*,.csv,.tsv,.txt,.xlsx,.xls" hidden>
+    </div>
+
+    <div class="toolbar">
+      <button id="addRowBtn" type="button">+ Zeile</button>
+      <button id="demoBtn" type="button">Beispiel laden</button>
+      <button id="templateBtn" type="button">CSV-Vorlage</button>
+      <button id="saveCsvBtn" type="button">Tabelle als CSV speichern</button>
+      <span class="spacer"></span>
+      <label class="inline">Textur Web
+        <select id="glbTex"><option>2048</option><option selected>4096</option></select></label>
+      <label class="inline">Textur AR
+        <select id="usdzTex"><option>1024</option><option selected>2048</option><option>4096</option></select></label>
+    </div>
+
+    <div class="card" id="tableWrap">
+      <table>
+        <thead><tr>
+          <th></th><th>Bilddatei</th><th>Titel</th>
+          <th>Bild B</th><th>Bild H</th><th>Rahmen B</th><th>Rahmen H</th>
+          <th>Passepartout</th><th>Profil</th><th>Material</th><th>Leiste</th><th>Tiefe</th><th>Glas</th>
+          <th>Ergebnis</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="emptyMsg" class="empty">Noch keine Werke. Zieh Bilder und eine Tabelle oben hinein, oder lade das Beispiel.</div>
+    </div>
+
+    <div class="toolbar">
+      <button id="exportZipBtn" class="primary" type="button" disabled>Alle exportieren (ZIP)</button>
+      <button id="saveServerBtn" type="button" disabled title="Nur verfügbar, wenn die Seite über server.py geöffnet ist">In Ordner „modelle/“ speichern</button>
+      <span id="log"></span>
+    </div>
+
+    <details>
+      <summary>Hilfe: Tabellenspalten und Regeln</summary>
+      <div class="help">
+        Alle Maße in <b>Zentimetern</b>, Komma oder Punkt ist egal. Spaltennamen (Groß/Klein egal):<br>
+        <code>datei</code> · <code>titel</code> · <code>bild_breite_cm</code> · <code>bild_hoehe_cm</code> · <code>rahmen_breite_cm</code> · <code>rahmen_hoehe_cm</code> ·
+        <code>passepartout_farbe</code> · <code>profil</code> · <code>material</code> · <code>leiste_cm</code> · <code>tiefe_cm</code> · <code>glas</code>
+        sowie optional <code>jahr</code>, <code>technik</code>, <code>preis</code>, <code>passepartout_cm</code>.<br><br>
+        <b>Bild B/H</b> = sichtbares Motiv (Passepartout-Ausschnitt). <b>Rahmen B/H</b> = Außenmaß. Mit Passepartout wird dessen Breite aus der Differenz berechnet.
+        Fehlt das Außenmaß, gilt 6&nbsp;cm Passepartout (oder <code>passepartout_cm</code>).<br>
+        <b>Passepartout</b>: weiß, naturweiß, creme, elfenbein, grau, anthrazit, schwarz, ohne oder <code>#rrggbb</code>.<br>
+        <b>Profil</b>: flach, rund, stufe (Galerieleiste), schattenfuge (für Leinwände, ohne Passepartout).<br>
+        <b>Material</b>: eiche, ahorn, nussbaum, schwarz, weiß, gold, silber, messing oder <code>#rrggbb</code>.<br>
+        <b>Glas</b>: ja (Standard), museum (entspiegelt, kaum Reflexion), nein.<br>
+        Leiste und Tiefe sind optional; ohne Angabe gelten typische Werte für das Profil.
+      </div>
+    </details>
+  </section>
+
+  <section id="previewWrap" class="card">
+    <div id="preview">
+      <div class="viewBtns">
+        <button type="button" data-view="front">Vorne</button>
+        <button type="button" data-view="side">Schräg</button>
+        <button type="button" data-view="detail">Ecke</button>
+      </div>
+    </div>
+    <div id="previewInfo">Vorschau erscheint, sobald ein Werk ausgewählt ist.</div>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
+
+/* =========================================================================
+   Begriffe & Voreinstellungen
+   ========================================================================= */
+const CM = 0.01;
+
+const PROFILES = {
+  flach:        { label: 'flach',        leiste: 2.0, tiefe: 2.2 },
+  rund:         { label: 'rund',         leiste: 4.0, tiefe: 3.0 },
+  stufe:        { label: 'stufe',        leiste: 5.0, tiefe: 3.2 },
+  schattenfuge: { label: 'schattenfuge', leiste: 0.8, tiefe: 3.5 },
+};
+const PROFILE_ALIASES = {
+  flach: 'flach', glatt: 'flach', modern: 'flach', schmal: 'flach',
+  rund: 'rund', abgerundet: 'rund', gewoelbt: 'rund', halbrund: 'rund',
+  stufe: 'stufe', gestuft: 'stufe', galerie: 'stufe', galerieleiste: 'stufe', klassisch: 'stufe',
+  schattenfuge: 'schattenfuge', schattenfugenrahmen: 'schattenfuge', floater: 'schattenfuge', leinwand: 'schattenfuge',
+};
+
+const MATERIALS = {
+  eiche:    { label: 'Eiche',    wood: ['#c39b6e', '#7d5534'], roughness: 0.62 },
+  ahorn:    { label: 'Ahorn',    wood: ['#dcc29c', '#a8875f'], roughness: 0.6 },
+  nussbaum: { label: 'Nussbaum', wood: ['#6e4a33', '#2b190e'], roughness: 0.52 },
+  schwarz:  { label: 'Schwarz',  color: '#161616', roughness: 0.5 },
+  weiss:    { label: 'Weiß',     color: '#eeebe4', roughness: 0.5 },
+  gold:     { label: 'Gold',     color: '#d1a954', metalness: 1, roughness: 0.32 },
+  silber:   { label: 'Silber',   color: '#cdd0d3', metalness: 1, roughness: 0.27 },
+  messing:  { label: 'Messing',  color: '#b5965a', metalness: 1, roughness: 0.42 },
+};
+const MATERIAL_ALIASES = {
+  eiche: 'eiche', eichenatur: 'eiche', oak: 'eiche', holz: 'eiche',
+  ahorn: 'ahorn', esche: 'ahorn', birke: 'ahorn', holzhell: 'ahorn', hell: 'ahorn',
+  nussbaum: 'nussbaum', nuss: 'nussbaum', walnuss: 'nussbaum', holzdunkel: 'nussbaum', dunkel: 'nussbaum',
+  schwarz: 'schwarz', black: 'schwarz', schwarzmatt: 'schwarz',
+  weiss: 'weiss', white: 'weiss', weissmatt: 'weiss',
+  gold: 'gold', blattgold: 'gold', golden: 'gold',
+  silber: 'silber', alu: 'silber', aluminium: 'silber', chrom: 'silber', silbern: 'silber',
+  messing: 'messing', bronze: 'messing',
+};
+
+const PP_COLORS = {
+  weiss: '#f5f3ee', naturweiss: '#efe9dc', creme: '#e8dcc4', elfenbein: '#ece3cf',
+  grau: '#b9b6ae', hellgrau: '#d4d1ca', anthrazit: '#3b3b3b', schwarz: '#171717',
+};
+const PP_NONE = ['', 'ohne', 'keins', 'kein', 'nein', 'none', '-', '0'];
+
+const GLASS_ALIASES = {
+  ja: 'normal', normal: 'normal', glas: 'normal', klar: 'normal', true: 'normal', '1': 'normal',
+  museum: 'museum', museumsglas: 'museum', entspiegelt: 'museum', mirogard: 'museum',
+  nein: 'ohne', ohne: 'ohne', kein: 'ohne', false: 'ohne', '0': 'ohne',
+};
+
+const norm = s => String(s ?? '').trim().toLowerCase()
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .replace(/[^a-z0-9#]/g, '');
+
+function num(v) {
+  if (v == null) return NaN;
+  if (typeof v === 'number') return v;
+  const s = String(v).trim().replace(/\s/g, '').replace(',', '.');
+  return s ? parseFloat(s) : NaN;
+}
+const fmt = v => (Math.round(v * 10) / 10).toLocaleString('de-DE');
+const isHex = s => /^#?[0-9a-f]{6}$/i.test(String(s).trim());
+const hex = s => '#' + String(s).trim().replace('#', '');
+
+function slugify(s) {
+  return String(s || 'werk').toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'werk';
+}
+
+/* =========================================================================
+   Tabelle einlesen
+   ========================================================================= */
+const COLUMNS = {
+  datei:   ['datei', 'bild', 'bilddatei', 'dateiname', 'file', 'foto'],
+  titel:   ['titel', 'title', 'name', 'werk', 'werktitel'],
+  bild_b:  ['bildbreitecm', 'bildbreite', 'breitebild', 'motivbreite', 'breite', 'breitecm'],
+  bild_h:  ['bildhoehecm', 'bildhoehe', 'hoehebild', 'motivhoehe', 'hoehe', 'hoehecm'],
+  rahmen_b:['rahmenbreitecm', 'rahmenbreite', 'aussenbreite', 'aussenbreitecm', 'rahmenaussenbreite'],
+  rahmen_h:['rahmenhoehecm', 'rahmenhoehe', 'aussenhoehe', 'aussenhoehecm', 'rahmenaussenhoehe'],
+  pp_farbe:['passepartoutfarbe', 'passepartout', 'ppfarbe', 'pp'],
+  pp_cm:   ['passepartoutcm', 'passepartoutbreite', 'passepartoutbreitecm', 'ppcm'],
+  profil:  ['profil', 'rahmenprofil', 'profile', 'form'],
+  material:['material', 'rahmenmaterial', 'farbe', 'rahmenfarbe', 'oberflaeche'],
+  leiste:  ['leistecm', 'leiste', 'leistenbreite', 'leistenbreitecm', 'profilbreite'],
+  tiefe:   ['tiefecm', 'tiefe', 'rahmentiefe', 'rahmentiefecm'],
+  glas:    ['glas', 'deckscheibe', 'verglasung', 'scheibe'],
+  jahr:    ['jahr', 'year', 'entstehungsjahr'],
+  technik: ['technik', 'medium', 'technique'],
+  preis:   ['preis', 'price', 'preiseur'],
+};
+const FIELD_ORDER = ['datei','titel','bild_b','bild_h','rahmen_b','rahmen_h','pp_farbe','profil','material','leiste','tiefe','glas','pp_cm','jahr','technik','preis'];
+const CSV_HEAD = {
+  datei:'datei', titel:'titel', bild_b:'bild_breite_cm', bild_h:'bild_hoehe_cm', rahmen_b:'rahmen_breite_cm', rahmen_h:'rahmen_hoehe_cm',
+  pp_farbe:'passepartout_farbe', pp_cm:'passepartout_cm', profil:'profil', material:'material', leiste:'leiste_cm', tiefe:'tiefe_cm',
+  glas:'glas', jahr:'jahr', technik:'technik', preis:'preis',
+};
+
+function mapHeader(h) {
+  const n = norm(h);
+  for (const [key, aliases] of Object.entries(COLUMNS)) if (aliases.includes(n)) return key;
+  return null;
+}
+
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/)[0] || '';
+  const counts = { ';': (first.match(/;/g) || []).length, '\t': (first.match(/\t/g) || []).length, ',': (first.match(/,/g) || []).length };
+  const delim = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') q = false;
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+function rowsFromMatrix(matrix) {
+  if (!matrix.length) return [];
+  const keys = matrix[0].map(mapHeader);
+  if (!keys.some(Boolean)) throw new Error('Keine bekannten Spaltennamen in der ersten Zeile gefunden.');
+  return matrix.slice(1).map(cells => {
+    const r = emptyRow();
+    keys.forEach((k, i) => { if (k && cells[i] != null) r[k] = String(cells[i]).trim(); });
+    return r;
+  }).filter(r => r.datei || r.titel || r.bild_b);
+}
+
+function emptyRow() {
+  const r = {}; FIELD_ORDER.forEach(k => r[k] = ''); r.uid = Math.random().toString(36).slice(2); return r;
+}
+
+/* =========================================================================
+   Zeile → geprüfte Maße
+   ========================================================================= */
+function resolveRow(row) {
+  const warnings = [];
+  const profil = PROFILE_ALIASES[norm(row.profil)] || (row.profil ? null : 'flach');
+  if (!profil) return { error: `Profil „${row.profil}“ unbekannt` };
+  const P = PROFILES[profil];
+
+  const bw = num(row.bild_b), bh = num(row.bild_h);
+  if (!(bw > 0 && bh > 0)) return { error: 'Bildmaße fehlen' };
+
+  let leiste = num(row.leiste); if (!(leiste > 0)) leiste = P.leiste;
+  let tiefe = num(row.tiefe); if (!(tiefe > 0)) tiefe = P.tiefe;
+  if (tiefe < 1.2) { tiefe = 1.2; warnings.push('Tiefe auf 1,2 cm angehoben'); }
+
+  const mat = resolveMaterial(row.material);
+  if (!mat) return { error: `Material „${row.material}“ unbekannt` };
+
+  let glas = GLASS_ALIASES[norm(row.glas)] || (row.glas ? null : (profil === 'schattenfuge' ? 'ohne' : 'normal'));
+  if (!glas) return { error: `Glas „${row.glas}“ unbekannt (ja/museum/nein)` };
+
+  let pp = null;
+  const ppN = norm(row.pp_farbe);
+  if (!PP_NONE.includes(ppN)) {
+    if (PP_COLORS[ppN]) pp = PP_COLORS[ppN];
+    else if (isHex(row.pp_farbe)) pp = hex(row.pp_farbe);
+    else return { error: `Passepartout-Farbe „${row.pp_farbe}“ unbekannt` };
+  }
+
+  let W0 = num(row.rahmen_b), H0 = num(row.rahmen_h);
+  const hasOuter = W0 > 0 && H0 > 0;
+  if ((W0 > 0) !== (H0 > 0)) warnings.push('Nur ein Außenmaß angegeben – ignoriert');
+
+  let innerW, innerH, gapX = 0, gapY = 0;
+  if (profil === 'schattenfuge') {
+    if (pp) { warnings.push('Schattenfuge: Passepartout ignoriert'); pp = null; }
+    if (hasOuter) { gapX = (W0 - 2 * leiste - bw) / 2; gapY = (H0 - 2 * leiste - bh) / 2; }
+    else { gapX = gapY = 0.8; }
+    if (gapX < 0.2 || gapY < 0.2) return { error: 'Rahmen zu klein für Bild + Schattenfuge' };
+    innerW = bw + 2 * gapX; innerH = bh + 2 * gapY;
+  } else if (pp) {
+    if (hasOuter) { gapX = (W0 - 2 * leiste - bw) / 2; gapY = (H0 - 2 * leiste - bh) / 2; }
+    else { const d = num(row.pp_cm); gapX = gapY = d > 0 ? d : 6; }
+    if (gapX < 0.5 || gapY < 0.5) return { error: 'Rahmen zu klein für Bild + Leiste + Passepartout' };
+    innerW = bw + 2 * gapX; innerH = bh + 2 * gapY;
+  } else {
+    innerW = bw - 0.8; innerH = bh - 0.8; // Falz überdeckt das Bild 4 mm je Seite
+    if (hasOuter && (Math.abs(W0 - (innerW + 2 * leiste)) > 1 || Math.abs(H0 - (innerH + 2 * leiste)) > 1))
+      warnings.push('Außenmaß passt nicht ohne Passepartout – Farbe vergessen?');
+  }
+  const outerW = innerW + 2 * leiste, outerH = innerH + 2 * leiste;
+  if (Math.abs(gapX - gapY) > 0.05 && pp) warnings.push(`Passepartout ungleich: ${fmt(gapX)} / ${fmt(gapY)} cm`);
+
+  const titel = row.titel || row.datei || 'Werk';
+  return {
+    id: slugify(row.titel || row.datei), titel, profil, bw, bh, leiste, tiefe, mat, glas, pp,
+    gapX, gapY, innerW, innerH, outerW, outerH, warnings,
+    meta: { jahr: row.jahr || undefined, technik: row.technik || undefined, preis: row.preis || undefined },
+  };
+}
+
+function resolveMaterial(v) {
+  const n = norm(v);
+  if (!n) return { key: 'eiche', ...MATERIALS.eiche };
+  if (MATERIAL_ALIASES[n]) { const k = MATERIAL_ALIASES[n]; return { key: k, ...MATERIALS[k] }; }
+  if (isHex(v)) return { key: hex(v), label: hex(v), color: hex(v), roughness: 0.5 };
+  return null;
+}
+
+/* =========================================================================
+   Geometrie
+   ========================================================================= */
+function profilePolylines(profil, b, d) {
+  const c = Math.min(0.0012, b * 0.12, d * 0.1);   // kleine Fase an Kanten
+  const S = (pts, smooth = false) => ({ pts, smooth });
+  const curve = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+  switch (profil) {
+    case 'rund': {
+      const zs = d * 0.45, zi = d * 0.6, mid = (zs + zi) / 2;
+      return [
+        S([[0, 0], [0, zs]]),
+        S(curve(20, t => [b * t, zs + (zi - zs) * t + (d - mid) * Math.sin(Math.PI * t)]), true),
+        S([[b, zi], [b, 0]]),
+        S([[b, 0], [0, 0]]),
+      ];
+    }
+    case 'stufe': {
+      const u1 = b * 0.42, z1 = d * 0.68, u2 = b * 0.8, zi = d * 0.5;
+      return [
+        S([[0, 0], [0, d - c]]), S([[0, d - c], [c, d]]), S([[c, d], [u1 - c, d]]), S([[u1 - c, d], [u1, d - c]]),
+        S([[u1, d - c], [u1, z1]]), S([[u1, z1], [u2, z1]]),
+        S(curve(10, t => { const a = t * Math.PI / 2; return [u2 + (b - u2) * Math.sin(a), z1 - (z1 - zi) * (1 - Math.cos(a))]; }), true),
+        S([[b, zi], [b, 0]]),
+        S([[b, 0], [0, 0]]),
+      ];
+    }
+    default: // flach, schattenfuge
+      return [
+        S([[0, 0], [0, d - c]]), S([[0, d - c], [c, d]]), S([[c, d], [b - c, d]]), S([[b - c, d], [b, d - c]]),
+        S([[b, d - c], [b, 0]]),
+        S([[b, 0], [0, 0]]),
+      ];
+  }
+}
+
+// Profil entlang eines Rechtecks führen (Gehrung an den Ecken ergibt sich automatisch)
+function buildProfileFrame(X, Y, polys) {
+  const corners = u => [[-X + u, -Y + u], [X - u, -Y + u], [X - u, Y - u], [-X + u, Y - u]];
+  const geos = [];
+  let arcBase = 0;
+  for (const poly of polys) {
+    const pts = poly.pts, arcs = [0];
+    for (let i = 1; i < pts.length; i++) arcs.push(arcs[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    for (let k = 0; k < 4; k++) {
+      const pos = [], uv = [], idx = [];
+      for (let j = 0; j < pts.length; j++) {
+        const [u, z] = pts[j], c = corners(u), s = c[k], e = c[(k + 1) % 4];
+        for (const p of [s, e]) {
+          pos.push(p[0], p[1], z);
+          const along = (k % 2 === 0) ? p[0] : p[1];
+          uv.push(along / 0.5 + k * 0.31, (arcBase + arcs[j]) / 0.08 + k * 0.13);
+        }
+      }
+      for (let j = 0; j < pts.length - 1; j++) {
+        const a = 2 * j, b = a + 1, c = a + 2, d = a + 3;
+        idx.push(a, b, c, b, d, c);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      geos.push(g);
+    }
+    arcBase += arcs[arcs.length - 1];
+  }
+  return mergeGeometries(geos);
+}
+
+function rectShape(w, h) {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath();
+  return s;
+}
+
+function buildPassepartout(cW, cH, wW, wH, t, z0, color) {
+  const grp = new THREE.Group(); grp.name = 'Passepartout';
+  const fw = wW + 2 * t, fh = wH + 2 * t, zf = z0 + t;
+  const shape = rectShape(cW, cH);
+  const hole = new THREE.Path();
+  hole.moveTo(-fw / 2, -fh / 2); hole.lineTo(-fw / 2, fh / 2); hole.lineTo(fw / 2, fh / 2); hole.lineTo(fw / 2, -fh / 2); hole.closePath();
+  shape.holes.push(hole);
+  const front = new THREE.ShapeGeometry(shape); front.translate(0, 0, zf);
+  const col = new THREE.Color(color);
+  const ppMat = new THREE.MeshStandardMaterial({ name: 'Passepartout', color: col, roughness: 0.92 });
+  const m = new THREE.Mesh(front, ppMat); m.name = 'Passepartout_Karton'; grp.add(m);
+
+  // 45°-Schrägschnitt mit hellem Kern
+  const F = [[-fw / 2, -fh / 2], [fw / 2, -fh / 2], [fw / 2, fh / 2], [-fw / 2, fh / 2]];
+  const B = [[-wW / 2, -wH / 2], [wW / 2, -wH / 2], [wW / 2, wH / 2], [-wW / 2, wH / 2]];
+  const pos = [];
+  for (let k = 0; k < 4; k++) {
+    const n = (k + 1) % 4;
+    const f0 = [...F[k], zf], f1 = [...F[n], zf], b0 = [...B[k], z0], b1 = [...B[n], z0];
+    pos.push(...f0, ...f1, ...b0, ...f1, ...b1, ...b0);
+  }
+  const bev = new THREE.BufferGeometry();
+  bev.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  bev.computeVertexNormals();
+  const lum = col.r * 0.3 + col.g * 0.59 + col.b * 0.11;
+  const coreMat = new THREE.MeshStandardMaterial({ name: 'Passepartout_Kern', color: lum < 0.25 ? col : new THREE.Color('#f7f4ec'), roughness: 0.95 });
+  const bm = new THREE.Mesh(bev, coreMat); bm.name = 'Passepartout_Schnitt'; grp.add(bm);
+  return grp;
+}
+
+function buildCanvasBlock(w, h, depth, tex) {
+  const g = new THREE.BoxGeometry(w, h, depth);
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const u = THREE.MathUtils.clamp(p.getX(i) / w + 0.5, 0.001, 0.999);
+    const v = THREE.MathUtils.clamp(p.getY(i) / h + 0.5, 0.001, 0.999);
+    uv.setXY(i, u, v);
+  }
+  // Rückseite der Leinwand weglassen (BoxGeometry: +x, −x, +y, −y, +z, −z – je 6 Indizes); sie ist nie sichtbar
+  g.setIndex(Array.from(g.index.array.slice(0, 30)));
+  g.clearGroups();
+  const mat = new THREE.MeshStandardMaterial({ name: 'Leinwand', map: tex, roughness: 0.85 });
+  const m = new THREE.Mesh(g, mat); m.name = 'Leinwand';
+  return m;
+}
+
+/* =========================================================================
+   Materialien & Texturen
+   ========================================================================= */
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const woodCache = new Map();
+function woodTexture(base, dark) {
+  const key = base + dark;
+  if (woodCache.has(key)) return woodCache.get(key);
+  const W = 1024, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), rnd = mulberry32(base.length * 977 + dark.charCodeAt(2) * 31);
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 110; i++) {
+    const y0 = rnd() * H, amp = 1 + rnd() * 5, f1 = (1 + Math.floor(rnd() * 3)) * Math.PI * 2 / W, f2 = (4 + Math.floor(rnd() * 4)) * Math.PI * 2 / W, ph = rnd() * 6.28;
+    g.strokeStyle = dark; g.globalAlpha = 0.04 + rnd() * 0.16; g.lineWidth = 0.6 + rnd() * 2.4;
+    g.beginPath();
+    for (let x = 0; x <= W; x += 8) {
+      const y = y0 + Math.sin(x * f1 + ph) * amp + Math.sin(x * f2 + ph * 2) * amp * 0.25;
+      x ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+  }
+  g.fillStyle = dark;
+  for (let i = 0; i < 2200; i++) { g.globalAlpha = 0.05 + rnd() * 0.12; g.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 9, 0.8); }
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  t.userData.mimeType = 'image/jpeg'; t.name = 'Holz';
+  woodCache.set(key, t);
+  return t;
+}
+
+function frameMaterial(mat) {
+  const m = new THREE.MeshStandardMaterial({ name: 'Rahmen_' + mat.key, roughness: mat.roughness ?? 0.5, metalness: mat.metalness ?? 0 });
+  if (mat.wood) m.map = woodTexture(mat.wood[0], mat.wood[1]);
+  else m.color = new THREE.Color(mat.color);
+  return m;
+}
+
+// Für Export: überall darstellbar (model-viewer, Scene Viewer, AR Quick Look)
+function exportGlassMaterial(type) {
+  return new THREE.MeshStandardMaterial({
+    name: 'Deckglas', color: 0xffffff, metalness: 1, roughness: 0.05,
+    transparent: true, opacity: type === 'museum' ? 0.035 : 0.085, depthWrite: false,
+  });
+}
+// Für die Vorschau: Fresnel-Spiegelung, die nur aufaddiert wird
+function displayGlassMaterial(type) {
+  return new THREE.MeshPhysicalMaterial({
+    name: 'Deckglas', color: 0x000000, metalness: 0, roughness: 0.02, ior: 1.52, specularIntensity: 1,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    envMapIntensity: type === 'museum' ? 0.06 : 0.22,
+  });
+}
+
+/* =========================================================================
+   Gerahmtes Werk bauen (Einheiten: Meter, Rückseite bei z = 0, Front zeigt nach +Z)
+   ========================================================================= */
+function buildFramedWork(spec, artTex, mode) {
+  const g = new THREE.Group(); g.name = spec.id;
+  const W = spec.outerW * CM, H = spec.outerH * CM, b = spec.leiste * CM, d = spec.tiefe * CM;
+  const ov = 0.004;
+  const cW = spec.innerW * CM + 2 * ov, cH = spec.innerH * CM + 2 * ov;
+  const bw = spec.bw * CM, bh = spec.bh * CM;
+  const fMat = frameMaterial(spec.mat);
+
+  const frame = new THREE.Mesh(buildProfileFrame(W / 2, H / 2, profilePolylines(spec.profil, b, d)), fMat);
+  frame.name = 'Rahmen'; g.add(frame);
+
+  // Rückwand nur für Web-Viewer. AR Quick Look zeichnet sie auch von vorn und lässt sie mit dem
+  // wenige Millimeter davor liegenden Motiv flackern (z-fighting) – in der USDZ-Datei entfällt sie.
+  if (mode !== 'usdz') {
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(cW, cH),
+      new THREE.MeshStandardMaterial({ name: 'Rueckwand', color: '#6d5c47', roughness: 0.95 }));
+    back.rotation.y = Math.PI; back.position.z = 0.0015; back.name = 'Rueckwand'; g.add(back);
+  }
+
+  // Keine zwei Flächen dürfen sich überdecken – sonst flackern sie auf dem iPhone (z-fighting)
+  let glassZ;
+  if (spec.profil === 'schattenfuge') {
+    // Boden der Fuge nur als Ring um die Leinwand, nicht darunter
+    const ring = rectShape(cW, cH), hole = new THREE.Path();
+    hole.moveTo(-bw / 2, -bh / 2); hole.lineTo(-bw / 2, bh / 2); hole.lineTo(bw / 2, bh / 2); hole.lineTo(bw / 2, -bh / 2); hole.closePath();
+    ring.holes.push(hole);
+    const floor = new THREE.Mesh(new THREE.ShapeGeometry(ring), fMat);
+    floor.position.z = 0.003; floor.name = 'Schattenfuge'; g.add(floor);
+    const canvasD = Math.min(0.02, d - 0.01);
+    const cv = buildCanvasBlock(bw, bh, canvasD, artTex);
+    cv.position.z = 0.005 + canvasD / 2; g.add(cv);
+    glassZ = 0.005 + canvasD + 0.002;
+  } else {
+    // Das Motiv füllt den Passepartout-Ausschnitt bzw. den Rahmenfalz genau – eine Unterlage ist nicht nötig
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh),
+      new THREE.MeshStandardMaterial({ name: 'Bild', map: artTex, roughness: 0.8 }));
+    art.position.z = 0.006; art.name = 'Bild'; g.add(art);
+    if (spec.pp) {
+      const t = 0.002, z0 = 0.0075;
+      g.add(buildPassepartout(cW, cH, bw, bh, t, z0, spec.pp));
+      glassZ = z0 + t + 0.002;
+    } else glassZ = 0.008;
+  }
+
+  // Im iPhone-AR (RealityKit) verdeckt eine fast durchsichtige Scheibe die Ebenen dahinter.
+  // Die USDZ-Datei bekommt deshalb kein Glas; die Spiegelung wäre in AR ohnehin kaum zu sehen.
+  if (spec.glas !== 'ohne' && mode !== 'usdz') {
+    glassZ = Math.min(glassZ, d - 0.0015);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(cW, cH),
+      mode === 'export' ? exportGlassMaterial(spec.glas) : displayGlassMaterial(spec.glas));
+    glass.position.z = glassZ; glass.name = 'Deckglas'; glass.renderOrder = 10;
+    g.add(glass);
+  }
+
+  g.userData = {
+    titel: spec.titel, bild_cm: [spec.bw, spec.bh], rahmen_cm: [round1(spec.outerW), round1(spec.outerH)],
+    tiefe_cm: spec.tiefe, profil: spec.profil, material: spec.mat.label, passepartout: spec.pp || null, glas: spec.glas,
+    glasTyp: spec.glas, generator: 'rahmen-generator 1.0',
+  };
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+const round1 = v => Math.round(v * 10) / 10;
+
+/* =========================================================================
+   Bilder
+   ========================================================================= */
+const images = new Map();      // normierter Dateiname → { file, url, img }
+const texCache = new Map();    // key → Texture
+
+const fileKey = name => String(name || '').trim().toLowerCase().split(/[\\/]/).pop();
+const stemKey = name => fileKey(name).replace(/\.[a-z0-9]+$/, '');
+
+function findImage(datei) {
+  if (!datei) return null;
+  const k = fileKey(datei);
+  if (images.has(k)) return images.get(k);
+  const s = stemKey(datei);
+  for (const [key, v] of images) if (stemKey(key) === s) return v;
+  return null;
+}
+
+async function addImageFile(file) {
+  const url = URL.createObjectURL(file);
+  // onload statt img.decode(): decode() kann in einem Hintergrund-Tab ewig hängen
+  const img = new Image();
+  await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('Bild unlesbar')); img.src = url; });
+  images.set(fileKey(file.name), { file, url, img, name: file.name });
+}
+
+function artTexture(entry, maxSize) {
+  const key = entry.name + '@' + maxSize;
+  if (texCache.has(key)) return texCache.get(key);
+  const { img } = entry;
+  const s = Math.min(1, maxSize / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.mimeType = 'image/jpeg'; t.name = 'Motiv';
+  texCache.set(key, t);
+  return t;
+}
+
+/* =========================================================================
+   Zustand & Tabelle
+   ========================================================================= */
+let rows = [];
+let selected = null;
+
+const $ = s => document.querySelector(s);
+const rowsEl = $('#rows');
+
+function setLog(msg, cls = '') { const l = $('#log'); l.textContent = msg; l.className = cls; }
+
+const SELECTS = {
+  profil: Object.keys(PROFILES),
+  glas: [['', '(Standard)'], ['ja', 'ja'], ['museum', 'museum'], ['nein', 'nein']],
+};
+const DATALISTS = {
+  pp_farbe: ['weiß', 'naturweiß', 'creme', 'elfenbein', 'hellgrau', 'grau', 'anthrazit', 'schwarz', 'ohne'],
+  material: ['eiche', 'ahorn', 'nussbaum', 'schwarz', 'weiß', 'gold', 'silber', 'messing'],
+};
+for (const [id, list] of Object.entries(DATALISTS)) {
+  const dl = document.createElement('datalist'); dl.id = 'dl_' + id;
+  dl.innerHTML = list.map(v => `<option value="${v}">`).join('');
+  document.body.appendChild(dl);
+}
+
+const COLS = [
+  ['datei', 'text'], ['titel', 'text'],
+  ['bild_b', 'n'], ['bild_h', 'n'], ['rahmen_b', 'n'], ['rahmen_h', 'n'],
+  ['pp_farbe', 'dl'], ['profil', 'sel'], ['material', 'dl'], ['leiste', 'n'], ['tiefe', 'n'], ['glas', 'sel'],
+];
+
+function renderTable() {
+  rowsEl.innerHTML = '';
+  $('#emptyMsg').style.display = rows.length ? 'none' : '';
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.dataset.uid = r.uid;
+    if (selected === r.uid) tr.classList.add('sel');
+    const th = document.createElement('td');
+    const img = findImage(r.datei);
+    th.innerHTML = img ? `<img class="thumb" src="${img.url}" alt="">` : `<div class="thumb"></div>`;
+    tr.appendChild(th);
+    for (const [key, type] of COLS) {
+      const td = document.createElement('td'); if (type === 'n') td.className = 'n';
+      let el;
+      if (type === 'sel') {
+        el = document.createElement('select');
+        const opts = SELECTS[key];
+        el.innerHTML = (key === 'profil' ? opts.map(o => `<option value="${o}">${o}</option>`) : opts.map(([v, l]) => `<option value="${v}">${l}</option>`)).join('');
+        const cur = key === 'profil' ? (PROFILE_ALIASES[norm(r[key])] || r[key] || 'flach') : (r[key] ? ({ normal: 'ja', museum: 'museum', ohne: 'nein' }[GLASS_ALIASES[norm(r[key])]] || r[key]) : '');
+        if (![...el.options].some(o => o.value === cur)) el.insertAdjacentHTML('beforeend', `<option value="${cur}">${cur}</option>`);
+        el.value = cur;
+      } else {
+        el = document.createElement('input'); el.type = 'text'; el.value = r[key] ?? '';
+        if (type === 'dl') el.setAttribute('list', 'dl_' + key);
+        if (type === 'n') el.inputMode = 'decimal';
+        if (key === 'datei') el.placeholder = 'bild.jpg';
+      }
+      el.addEventListener('change', () => { r[key] = el.value; updateRow(r); });
+      el.addEventListener('focus', () => select(r.uid, false));
+      td.appendChild(el); tr.appendChild(td);
+    }
+    const st = document.createElement('td'); st.className = 'status'; tr.appendChild(st);
+    const act = document.createElement('td'); act.className = 'act';
+    act.innerHTML = `<button data-a="glb">GLB</button> <button data-a="usdz">USDZ</button> <button data-a="del" title="Zeile löschen">✕</button>`;
+    act.addEventListener('click', e => {
+      const a = e.target.dataset.a; if (!a) return; e.stopPropagation();
+      if (a === 'del') { rows = rows.filter(x => x !== r); if (selected === r.uid) selected = null; renderTable(); refreshPreview(); return; }
+      exportSingle(r, a);
+    });
+    tr.appendChild(act);
+    tr.addEventListener('click', () => select(r.uid));
+    rowsEl.appendChild(tr);
+    updateStatus(r, tr);
+  }
+  $('#exportZipBtn').disabled = !rows.length;
+  $('#saveServerBtn').disabled = !rows.length || !serverOK;
+}
+
+function updateStatus(r, tr = rowsEl.querySelector(`tr[data-uid="${r.uid}"]`)) {
+  if (!tr) return;
+  const st = tr.querySelector('.status');
+  const spec = resolveRow(r);
+  const img = findImage(r.datei);
+  const th = tr.firstChild;
+  th.innerHTML = img ? `<img class="thumb" src="${img.url}" alt="">` : `<div class="thumb"></div>`;
+  if (spec.error) { st.innerHTML = `<span class="err">✕ ${spec.error}</span>`; return; }
+  const lines = [`<span class="${img ? 'ok' : 'err'}">${img ? '✓' : '✕ Bild fehlt'}</span> außen ${fmt(spec.outerW)} × ${fmt(spec.outerH)} cm`];
+  if (spec.pp) lines.push(`Passepartout ${fmt(spec.gapX)}${Math.abs(spec.gapX - spec.gapY) > 0.05 ? ' / ' + fmt(spec.gapY) : ''} cm`);
+  if (spec.profil === 'schattenfuge') lines.push(`Fuge ${fmt(spec.gapX)} cm`);
+  if (img) {
+    const ar = img.img.naturalWidth / img.img.naturalHeight, sr = spec.bw / spec.bh;
+    if (Math.abs(ar / sr - 1) > 0.03) spec.warnings.push(`Seitenverhältnis Foto ${ar.toFixed(2)} ≠ Maße ${sr.toFixed(2)}`);
+  }
+  for (const w of spec.warnings) lines.push(`<span class="warn">⚠ ${w}</span>`);
+  st.innerHTML = lines.join('<br>');
+}
+
+function updateRow(r) { updateStatus(r); if (selected === r.uid) refreshPreview(); }
+
+function select(uid, rerender = true) {
+  if (selected === uid) return;
+  selected = uid;
+  rowsEl.querySelectorAll('tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.uid === uid));
+  refreshPreview(true);
+}
+
+/* =========================================================================
+   Vorschau
+   ========================================================================= */
+const host = $('#preview');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+host.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e7e2da');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: '#ece7df', roughness: 0.95 }));
+wall.position.z = -0.0005; wall.receiveShadow = true; scene.add(wall);
+const sun = new THREE.DirectionalLight('#fff3e3', 1.6);
+sun.position.set(-1.2, 2.2, 2.4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -2; sun.shadow.camera.right = 2; sun.shadow.camera.top = 2; sun.shadow.camera.bottom = -2;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.002; sun.shadow.radius = 4;
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+camera.position.set(0, 0, 2.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 0.08; controls.maxDistance = 10;
+
+let current = null, currentSpec = null;
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(host);
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+
+function refreshPreview(refit = false) {
+  if (current) { scene.remove(current); current = null; }
+  const r = rows.find(x => x.uid === selected);
+  const info = $('#previewInfo');
+  if (!r) { info.textContent = 'Vorschau erscheint, sobald ein Werk ausgewählt ist.'; return; }
+  const spec = resolveRow(r);
+  if (spec.error) { info.innerHTML = `<span class="err">${spec.error}</span>`; return; }
+  const img = findImage(r.datei);
+  const tex = img ? artTexture(img, +$('#glbTex').value) : placeholderTexture();
+  current = buildFramedWork(spec, tex, 'preview');
+  scene.add(current);
+  const prev = currentSpec; currentSpec = spec;
+  if (refit || !prev || prev.outerW !== spec.outerW || prev.outerH !== spec.outerH) setView('front');
+  info.innerHTML = `<b>${escapeHtml(spec.titel)}</b> · Bild ${fmt(spec.bw)} × ${fmt(spec.bh)} cm · Rahmen außen ${fmt(spec.outerW)} × ${fmt(spec.outerH)} × ${fmt(spec.tiefe)} cm · ${spec.profil}, ${spec.mat.label}${spec.pp ? ', Passepartout' : ''}${spec.glas !== 'ohne' ? ', ' + (spec.glas === 'museum' ? 'Museumsglas' : 'Glas') : ''}`;
+}
+
+function setView(v) {
+  if (!currentSpec) return;
+  const W = currentSpec.outerW * CM, H = currentSpec.outerH * CM;
+  const fov = THREE.MathUtils.degToRad(camera.fov), dist = (Math.max(H, W / camera.aspect) * 1.25) / (2 * Math.tan(fov / 2));
+  if (v === 'front') { controls.target.set(0, 0, 0.01); camera.position.set(0, 0, dist); }
+  if (v === 'side') { controls.target.set(0, 0, 0.01); camera.position.set(dist * 0.62, dist * 0.12, dist * 0.78); }
+  if (v === 'detail') { const x = W / 2, y = H / 2; controls.target.set(x * 0.82, y * 0.82, 0.01); camera.position.set(x * 0.82 + 0.16, y * 0.82 - 0.05, 0.28); }
+  controls.update();
+}
+document.querySelectorAll('.viewBtns button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+
+let phTex = null;
+function placeholderTexture() {
+  if (phTex) return phTex;
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d'); g.fillStyle = '#d9d4cc'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = '#9b948a'; g.font = '600 34px system-ui'; g.textAlign = 'center'; g.fillText('Bild fehlt', 256, 268);
+  phTex = new THREE.CanvasTexture(c); phTex.colorSpace = THREE.SRGBColorSpace; phTex.userData.mimeType = 'image/jpeg';
+  return phTex;
+}
+
+const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* =========================================================================
+   Export
+   ========================================================================= */
+async function exportRow(r) {
+  const spec = resolveRow(r);
+  if (spec.error) throw new Error(`${r.titel || r.datei || 'Zeile'}: ${spec.error}`);
+  const img = findImage(r.datei);
+  if (!img) throw new Error(`${spec.titel}: Bilddatei „${r.datei}“ nicht geladen`);
+  const glbMax = +$('#glbTex').value, usdzMax = +$('#usdzTex').value;
+  const tex = artTexture(img, glbMax);
+
+  const objG = buildFramedWork(spec, tex, 'export');
+  const glb = await new GLTFExporter().parseAsync(objG, { binary: true, onlyVisible: true });
+
+  // AR Quick Look hängt Wandmodelle so auf, dass die Y-Achse des Modells aus der Wand zeigt
+  // (ARKit-Konvention für Flächenanker). Unser Bild zeigt nach +Z – also um −90° um X kippen:
+  // Vorderseite +Z → +Y (aus der Wand heraus), Rückseite liegt weiter in der Ebene y = 0.
+  const objU = buildFramedWork(spec, tex, 'usdz');
+  objU.rotation.x = -Math.PI / 2;
+  // 2 cm Abstand zur Wand: Das LiDAR-Netz der echten Wand ist einige Millimeter ungenau und würde
+  // das Motiv (nur ~6 mm vor der Rückseite) sonst stellenweise verdecken – es flackert.
+  objU.position.set(0, 0.02, 0);
+  objU.updateMatrix();
+  const usdzRoot = new THREE.Group(); usdzRoot.name = 'Wand'; usdzRoot.add(objU);
+  const usdz = await new USDZExporter().parseAsync(usdzRoot, {
+    quickLookCompatible: true, maxTextureSize: usdzMax,
+    ar: { anchoring: { type: 'plane' }, planeAnchoring: { alignment: 'vertical' } },
+  });
+
+  const entry = {
+    id: spec.id, titel: spec.titel, glb: `${spec.id}.glb`, usdz: `${spec.id}.usdz`,
+    bild_cm: [spec.bw, spec.bh], rahmen_cm: [round1(spec.outerW), round1(spec.outerH)], tiefe_cm: spec.tiefe,
+    profil: spec.profil, material: spec.mat.label, passepartout: spec.pp, glas: spec.glas, ...spec.meta,
+    version: Date.now(),   // hängt der Viewer an die Adresse an, damit iPhone/Browser keine alte Datei zeigen
+  };
+  return { glb: new Uint8Array(glb), usdz: new Uint8Array(usdz), entry };
+}
+
+function uniqueIds(list) {
+  const seen = new Map();
+  for (const x of list) {
+    let id = x.entry.id, n = seen.get(id) || 0;
+    seen.set(id, n + 1);
+    if (n) { id = `${id}-${n + 1}`; x.entry.id = id; x.entry.glb = `${id}.glb`; x.entry.usdz = `${id}.usdz`; }
+  }
+}
+
+function download(data, name, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+async function exportSingle(r, kind) {
+  try {
+    setLog('Exportiere …');
+    const res = await exportRow(r);
+    if (kind === 'glb') download(res.glb, res.entry.glb, 'model/gltf-binary');
+    else download(res.usdz, res.entry.usdz, 'model/vnd.usdz+zip');
+    setLog(`${kind.toUpperCase()} erstellt: ${(res[kind].length / 1e6).toFixed(1)} MB`, 'ok');
+  } catch (e) { console.error(e); setLog(e.message, 'err'); }
+}
+
+async function exportAll() {
+  const results = [], errors = [];
+  for (let i = 0; i < rows.length; i++) {
+    setLog(`Exportiere ${i + 1} / ${rows.length} …`);
+    try { results.push(await exportRow(rows[i])); } catch (e) { errors.push(e.message); }
+  }
+  uniqueIds(results);
+  return { results, errors };
+}
+
+$('#exportZipBtn').addEventListener('click', async () => {
+  const { results, errors } = await exportAll();
+  if (!results.length) { setLog(errors.join(' · ') || 'Nichts zu exportieren', 'err'); return; }
+  const files = {};
+  for (const r of results) { files['modelle/' + r.entry.glb] = [r.glb, { level: 0 }]; files['modelle/' + r.entry.usdz] = [r.usdz, { level: 0 }]; }
+  files['modelle/manifest.json'] = strToU8(JSON.stringify({ werke: results.map(r => r.entry) }, null, 2));
+  download(zipSync(files), 'modelle.zip', 'application/zip');
+  setLog(`${results.length} Werk(e) exportiert${errors.length ? ` · ${errors.length} Fehler: ${errors.join(' · ')}` : ''}`, errors.length ? 'warn' : 'ok');
+});
+
+/* ---- Speichern über server.py ---- */
+let serverOK = false;
+async function checkServer() {
+  if (!location.protocol.startsWith('http')) return;
+  try {
+    const r = await fetch('/api/status', { cache: 'no-store' });
+    serverOK = r.ok && (await r.json()).speichern === true;
+  } catch { serverOK = false; }
+  const p = $('#serverPill');
+  p.textContent = serverOK ? 'lokaler Server: Speichern möglich' : 'Server ohne Speicherfunktion';
+  p.classList.toggle('off', !serverOK);
+  $('#saveServerBtn').disabled = !rows.length || !serverOK;
+}
+
+async function saveToServer(path, data) {
+  const r = await fetch('/api/speichern?pfad=' + encodeURIComponent(path), { method: 'POST', body: data });
+  if (!r.ok) throw new Error(`Speichern von ${path} fehlgeschlagen: ${await r.text()}`);
+}
+
+$('#saveServerBtn').addEventListener('click', async () => {
+  const { results, errors } = await exportAll();
+  if (!results.length) { setLog(errors.join(' · ') || 'Nichts zu exportieren', 'err'); return; }
+  try {
+    let manifest = { werke: [] };
+    try { const m = await fetch('modelle/manifest.json', { cache: 'no-store' }); if (m.ok) manifest = await m.json(); } catch {}
+    for (const r of results) {
+      setLog(`Speichere ${r.entry.titel} …`);
+      await saveToServer('modelle/' + r.entry.glb, r.glb);
+      await saveToServer('modelle/' + r.entry.usdz, r.usdz);
+      manifest.werke = (manifest.werke || []).filter(w => w.id !== r.entry.id).concat(r.entry);
+    }
+    await saveToServer('modelle/manifest.json', JSON.stringify(manifest, null, 2));
+    setLog(`${results.length} Werk(e) in modelle/ gespeichert${errors.length ? ` · Fehler: ${errors.join(' · ')}` : ''}`, errors.length ? 'warn' : 'ok');
+  } catch (e) { setLog(e.message, 'err'); }
+});
+
+/* =========================================================================
+   Dateien laden
+   ========================================================================= */
+async function handleFiles(fileList) {
+  const files = [...fileList];
+  const imgs = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|tiff?)$/i.test(f.name));
+  const tables = files.filter(f => /\.(csv|tsv|txt|xlsx|xls)$/i.test(f.name));
+  for (const f of imgs) { try { await addImageFile(f); } catch { setLog(`${f.name} konnte nicht gelesen werden`, 'err'); } }
+  let added = 0;
+  for (const t of tables) {
+    try {
+      let matrix;
+      if (/\.xlsx?$/i.test(t.name)) {
+        setLog('Lade Excel-Leser …');
+        const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+        const wb = XLSX.read(await t.arrayBuffer());
+        matrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+      } else matrix = parseCSV(await t.text());
+      const newRows = rowsFromMatrix(matrix);
+      rows = rows.filter(r => r.datei || r.titel || r.bild_b).concat(newRows);
+      added += newRows.length;
+    } catch (e) { setLog(`${t.name}: ${e.message}`, 'err'); }
+  }
+  // Bilder ohne Tabellenzeile → neue Zeile mit geschätzten Maßen
+  for (const f of imgs) {
+    if (rows.some(r => findImage(r.datei)?.file === f)) continue;
+    const e = images.get(fileKey(f.name)); if (!e) continue;
+    const r = emptyRow(); r.datei = f.name; r.titel = stemKey(f.name);
+    const ar = e.img.naturalWidth / e.img.naturalHeight;
+    r.bild_b = ar >= 1 ? '50' : String(round1(50 * ar)); r.bild_h = ar >= 1 ? String(round1(50 / ar)) : '50';
+    r.pp_farbe = 'weiß'; r.profil = 'flach'; r.material = 'eiche';
+    rows.push(r); added++;
+  }
+  renderTable();
+  if (!selected && rows.length) select(rows[0].uid);
+  else refreshPreview();
+  if (added || imgs.length) setLog(`${imgs.length} Bild(er), ${added} neue Zeile(n) geladen`, 'ok');
+}
+
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); if (ev === 'drop' || e.target === document.documentElement) drop.classList.remove('over'); }));
+document.addEventListener('drop', e => { drop.classList.remove('over'); if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
+$('#pickBtn').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', e => { handleFiles(e.target.files); e.target.value = ''; });
+
+$('#addRowBtn').addEventListener('click', () => {
+  const r = emptyRow(); r.profil = 'flach'; r.material = 'eiche'; r.pp_farbe = 'weiß'; rows.push(r); renderTable(); select(r.uid);
+});
+
+function toCSV() {
+  const keys = FIELD_ORDER;
+  const esc = v => { v = String(v ?? ''); return /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  return '﻿' + [keys.map(k => CSV_HEAD[k]).join(';'), ...rows.map(r => keys.map(k => esc(r[k])).join(';'))].join('\r\n');
+}
+$('#saveCsvBtn').addEventListener('click', () => download(toCSV(), 'werke.csv', 'text/csv;charset=utf-8'));
+$('#templateBtn').addEventListener('click', () => {
+  const head = FIELD_ORDER.map(k => CSV_HEAD[k]).join(';');
+  const ex = ['abendlicht.jpg;Abendlicht;50;70;72;92;weiß;flach;eiche;2;2,2;ja;;1987;Öl auf Papier;450',
+              'stillleben.jpg;Stillleben mit Krug;40;30;;;creme;stufe;gold;;;museum;5;1992;Aquarell;320',
+              'leinwand.jpg;Große Komposition;100;80;;;ohne;schattenfuge;nussbaum;;;nein;;2001;Acryl auf Leinwand;1800'];
+  download('﻿' + [head, ...ex].join('\r\n'), 'werke-vorlage.csv', 'text/csv;charset=utf-8');
+});
+
+/* ---- Beispiel ---- */
+$('#demoBtn').addEventListener('click', async () => {
+  try {
+    const csv = await fetch('beispiel/werke.csv', { cache: 'no-store' });
+    if (!csv.ok) throw 0;
+    const matrix = parseCSV(await csv.text());
+    const newRows = rowsFromMatrix(matrix);
+    for (const r of newRows) {
+      if (findImage(r.datei)) continue;
+      const res = await fetch('beispiel/' + r.datei);
+      if (res.ok) await addImageFile(new File([await res.blob()], r.datei, { type: 'image/jpeg' }));
+    }
+    rows = rows.concat(newRows);
+  } catch {
+    // ohne Server (file://): Beispielmotiv im Browser malen
+    const c = document.createElement('canvas'); c.width = 1400; c.height = 1960;
+    const g = c.getContext('2d'), rnd = mulberry32(7);
+    const grd = g.createLinearGradient(0, 0, 0, c.height); grd.addColorStop(0, '#d9a066'); grd.addColorStop(0.55, '#b5523b'); grd.addColorStop(1, '#2d2a40');
+    g.fillStyle = grd; g.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 900; i++) {
+      g.globalAlpha = 0.08 + rnd() * 0.2; g.fillStyle = ['#f2d7a7', '#7a2e2a', '#e9b872', '#3d3b5c', '#c97b4a'][i % 5];
+      g.beginPath(); g.ellipse(rnd() * c.width, rnd() * c.height, 10 + rnd() * 120, 4 + rnd() * 26, rnd() * 3.14, 0, 6.28); g.fill();
+    }
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    await addImageFile(new File([blob], 'beispiel-motiv.jpg', { type: 'image/jpeg' }));
+    const r = emptyRow(); Object.assign(r, { datei: 'beispiel-motiv.jpg', titel: 'Beispielmotiv', bild_b: '50', bild_h: '70', rahmen_b: '72', rahmen_h: '92', pp_farbe: 'weiß', profil: 'flach', material: 'eiche', glas: 'ja' });
+    rows.push(r);
+  }
+  renderTable();
+  select(rows[rows.length - 1].uid);
+  setLog('Beispiel geladen', 'ok');
+});
+
+$('#glbTex').addEventListener('change', () => refreshPreview());
+
+renderTable();
+checkServer();
+window.__gen = { rows: () => rows, exportRow, resolveRow, handleFiles, scene, renderer };
+</script>
+</body>
+</html>

@@ -1,0 +1,830 @@
+{
+  "stile": [
+    "Landschaft & Erinnerung",
+    "Stadt & Hafen",
+    "Figur & Fläche",
+    "Pinselzeichen",
+    "Material & Collage",
+    "Stille Dinge",
+    "Konstruktion & Ornament"
+  ],
+  "werke": [
+    {
+      "nr": "1816",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        2125
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Landschaft & Erinnerung",
+      "kein_werk": null,
+      "bild": "bilder/1816.jpg",
+      "gross": "gross/1816.jpg"
+    },
+    {
+      "nr": "1817",
+      "titel": "Der Drachen",
+      "jahr": "1937",
+      "technik": "",
+      "px": [
+        4096,
+        2133
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Landschaft & Erinnerung",
+      "kein_werk": null,
+      "bild": "bilder/1817.jpg",
+      "gross": "gross/1817.jpg"
+    },
+    {
+      "nr": "1819",
+      "titel": "Lebensweg",
+      "jahr": "1996",
+      "technik": "Holzbuntstift Zeichnung",
+      "px": [
+        4096,
+        973
+      ],
+      "masse_text": "71x101",
+      "modell": "lebensweg",
+      "aussen_cm": [
+        101.0,
+        71.0
+      ],
+      "bild_cm": [
+        87.0,
+        20.7
+      ],
+      "stil": "Landschaft & Erinnerung",
+      "kein_werk": null,
+      "bild": "bilder/1819.jpg",
+      "gross": "gross/1819.jpg",
+      "usdz": "lebensweg.usdz",
+      "glb": "lebensweg.glb",
+      "version": 1797600358940,
+      "passepartout_farbe": "#f5eddb",
+      "foto_zeigt": "Ausschnitt, Passepartout ergänzt"
+    },
+    {
+      "nr": "1822",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        2144
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Landschaft & Erinnerung",
+      "kein_werk": null,
+      "bild": "bilder/1822.jpg",
+      "gross": "gross/1822.jpg"
+    },
+    {
+      "nr": "1826",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        2112,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Figur & Fläche",
+      "kein_werk": null,
+      "bild": "bilder/1826.jpg",
+      "gross": "gross/1826.jpg"
+    },
+    {
+      "nr": "1828",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        2930
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Figur & Fläche",
+      "kein_werk": null,
+      "bild": "bilder/1828.jpg",
+      "gross": "gross/1828.jpg"
+    },
+    {
+      "nr": "1831",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        3336
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Landschaft & Erinnerung",
+      "kein_werk": null,
+      "bild": "bilder/1831.jpg",
+      "gross": "gross/1831.jpg"
+    },
+    {
+      "nr": "1834",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        3063
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Stadt & Hafen",
+      "kein_werk": null,
+      "bild": "bilder/1834.jpg",
+      "gross": "gross/1834.jpg"
+    },
+    {
+      "nr": "1837",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        3220,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Stille Dinge",
+      "kein_werk": null,
+      "bild": "bilder/1837.jpg",
+      "gross": "gross/1837.jpg"
+    },
+    {
+      "nr": "1839",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        3129
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Stadt & Hafen",
+      "kein_werk": null,
+      "bild": "bilder/1839.jpg",
+      "gross": "gross/1839.jpg"
+    },
+    {
+      "nr": "1841",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        3043
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Stadt & Hafen",
+      "kein_werk": null,
+      "bild": "bilder/1841.jpg",
+      "gross": "gross/1841.jpg"
+    },
+    {
+      "nr": "1842",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        3235
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Figur & Fläche",
+      "kein_werk": null,
+      "bild": "bilder/1842.jpg",
+      "gross": "gross/1842.jpg"
+    },
+    {
+      "nr": "1844",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        3072,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Pinselzeichen",
+      "kein_werk": null,
+      "bild": "bilder/1844.jpg",
+      "gross": "gross/1844.jpg"
+    },
+    {
+      "nr": "1848",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        3072,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Pinselzeichen",
+      "kein_werk": null,
+      "bild": "bilder/1848.jpg",
+      "gross": "gross/1848.jpg"
+    },
+    {
+      "nr": "1850",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        3072,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Pinselzeichen",
+      "kein_werk": null,
+      "bild": "bilder/1850.jpg",
+      "gross": "gross/1850.jpg"
+    },
+    {
+      "nr": "1851",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        1445,
+        1920
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Figur & Fläche",
+      "kein_werk": null,
+      "bild": "bilder/1851.jpg",
+      "gross": "gross/1851.jpg",
+      "quelle": "JPG 1920 sRGB (kein TIFF)"
+    },
+    {
+      "nr": "1853",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        1920,
+        1650
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": null,
+      "kein_werk": "Kinderzeichnung mit Farbkarte (wie 1912)",
+      "bild": "bilder/1853.jpg",
+      "gross": "gross/1853.jpg",
+      "quelle": "JPG 1920 sRGB (kein TIFF)"
+    },
+    {
+      "nr": "1855",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        1162,
+        1920
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Stille Dinge",
+      "kein_werk": null,
+      "bild": "bilder/1855.jpg",
+      "gross": "gross/1855.jpg",
+      "quelle": "JPG 1920 sRGB (kein TIFF)"
+    },
+    {
+      "nr": "1858",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        2981,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Material & Collage",
+      "kein_werk": null,
+      "bild": "bilder/1858.jpg",
+      "gross": "gross/1858.jpg"
+    },
+    {
+      "nr": "1861",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        1752,
+        1920
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Konstruktion & Ornament",
+      "kein_werk": null,
+      "bild": "bilder/1861.jpg",
+      "gross": "gross/1861.jpg",
+      "quelle": "JPG 1920 sRGB (kein TIFF)"
+    },
+    {
+      "nr": "1863",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        1920,
+        1920
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Konstruktion & Ornament",
+      "kein_werk": null,
+      "bild": "bilder/1863.jpg",
+      "gross": "gross/1863.jpg",
+      "quelle": "JPG 1920 sRGB (kein TIFF)"
+    },
+    {
+      "nr": "1870",
+      "titel": "Frauenportrait - Elisabeth",
+      "jahr": "1948 / 1949",
+      "technik": "Tempera gespachtelt",
+      "px": [
+        3072,
+        4096
+      ],
+      "masse_text": "60x50cm inkl. Passepartout",
+      "modell": "frauenportrait-elisabeth",
+      "aussen_cm": [
+        50.0,
+        60.0
+      ],
+      "bild_cm": [
+        34.5,
+        46.0
+      ],
+      "stil": "Figur & Fläche",
+      "kein_werk": null,
+      "bild": "bilder/1870.jpg",
+      "gross": "gross/1870.jpg",
+      "usdz": "frauenportrait-elisabeth.usdz",
+      "glb": "frauenportrait-elisabeth.glb",
+      "version": 1797600359057,
+      "passepartout_farbe": "#ece8e0",
+      "foto_zeigt": "Ausschnitt, Passepartout ergänzt"
+    },
+    {
+      "nr": "1872",
+      "titel": "Hatschepout 3",
+      "jahr": "1975",
+      "technik": "Zeuchnung Farbstifte",
+      "px": [
+        4096,
+        4029
+      ],
+      "masse_text": "51 x 51cm inkl. Passepartout",
+      "modell": "hatschepout-3",
+      "aussen_cm": [
+        51.0,
+        51.0
+      ],
+      "bild_cm": [
+        51.0,
+        50.2
+      ],
+      "stil": "Konstruktion & Ornament",
+      "kein_werk": null,
+      "bild": "bilder/1872.jpg",
+      "gross": "gross/1872.jpg",
+      "usdz": "hatschepout-3.usdz",
+      "glb": "hatschepout-3.glb",
+      "version": 1797600359219,
+      "passepartout_farbe": "#c7b6a0",
+      "foto_zeigt": "ganzes Blatt mit Passepartout"
+    },
+    {
+      "nr": "1876",
+      "titel": "Steine mit Pyramide",
+      "jahr": "1978",
+      "technik": "Bleistift-ZEichnung",
+      "px": [
+        4096,
+        1336
+      ],
+      "masse_text": "61x51cm inkl. Passepartout",
+      "modell": "steine-mit-pyramide",
+      "aussen_cm": [
+        61.0,
+        51.0
+      ],
+      "bild_cm": [
+        47.0,
+        15.3
+      ],
+      "stil": "Stille Dinge",
+      "kein_werk": null,
+      "bild": "bilder/1876.jpg",
+      "gross": "gross/1876.jpg",
+      "usdz": "steine-mit-pyramide.usdz",
+      "glb": "steine-mit-pyramide.glb",
+      "version": 1797600359293,
+      "passepartout_farbe": "#c9c2ba",
+      "foto_zeigt": "Ausschnitt, Passepartout ergänzt"
+    },
+    {
+      "nr": "1879",
+      "titel": "Gewebe 1",
+      "jahr": "1982",
+      "technik": "Materialbild",
+      "px": [
+        4037,
+        4096
+      ],
+      "masse_text": "60x50cm incl. Passepartout",
+      "modell": "gewebe-1",
+      "aussen_cm": [
+        50.0,
+        60.0
+      ],
+      "bild_cm": [
+        36.0,
+        36.5
+      ],
+      "stil": "Material & Collage",
+      "kein_werk": null,
+      "bild": "bilder/1879.jpg",
+      "gross": "gross/1879.jpg",
+      "usdz": "gewebe-1.usdz",
+      "glb": "gewebe-1.glb",
+      "version": 1797600359466,
+      "passepartout_farbe": "#dfd7c6",
+      "foto_zeigt": "Ausschnitt, Passepartout ergänzt"
+    },
+    {
+      "nr": "1881",
+      "titel": "Odde 2",
+      "jahr": "1982",
+      "technik": "Materailbild",
+      "px": [
+        3992,
+        4096
+      ],
+      "masse_text": "61x51 cm inkl. Passepartout",
+      "modell": "odde-2",
+      "aussen_cm": [
+        51.0,
+        61.0
+      ],
+      "bild_cm": [
+        37.0,
+        38.0
+      ],
+      "stil": "Material & Collage",
+      "kein_werk": null,
+      "bild": "bilder/1881.jpg",
+      "gross": "gross/1881.jpg",
+      "usdz": "odde-2.usdz",
+      "glb": "odde-2.glb",
+      "version": 1797600359613,
+      "passepartout_farbe": "#ebe5da",
+      "foto_zeigt": "Ausschnitt, Passepartout ergänzt"
+    },
+    {
+      "nr": "1883",
+      "titel": "Das Auge im weißen Kreis",
+      "jahr": "1976",
+      "technik": "Buntstift",
+      "px": [
+        4096,
+        4062
+      ],
+      "masse_text": "50x50cm inkl. Passepartout",
+      "modell": "das-auge-im-weissen-kreis",
+      "aussen_cm": [
+        50.0,
+        50.0
+      ],
+      "bild_cm": [
+        50.0,
+        49.6
+      ],
+      "stil": "Konstruktion & Ornament",
+      "kein_werk": null,
+      "bild": "bilder/1883.jpg",
+      "gross": "gross/1883.jpg",
+      "usdz": "das-auge-im-weissen-kreis.usdz",
+      "glb": "das-auge-im-weissen-kreis.glb",
+      "version": 1797600359795,
+      "passepartout_farbe": "#cabaa2",
+      "foto_zeigt": "ganzes Blatt mit Passepartout"
+    },
+    {
+      "nr": "1885",
+      "titel": "Rad mit verschlungenen Speichen",
+      "jahr": "1976",
+      "technik": "Buntstift",
+      "px": [
+        4096,
+        3915
+      ],
+      "masse_text": "50x50cm inkl. Passepartout",
+      "modell": "rad-mit-verschlungenen-speichen",
+      "aussen_cm": [
+        50.0,
+        50.0
+      ],
+      "bild_cm": [
+        50.0,
+        47.8
+      ],
+      "stil": "Konstruktion & Ornament",
+      "kein_werk": null,
+      "bild": "bilder/1885.jpg",
+      "gross": "gross/1885.jpg",
+      "usdz": "rad-mit-verschlungenen-speichen.usdz",
+      "glb": "rad-mit-verschlungenen-speichen.glb",
+      "version": 1797600359928,
+      "passepartout_farbe": "#c5b59e",
+      "foto_zeigt": "ganzes Blatt mit Passepartout"
+    },
+    {
+      "nr": "1888",
+      "titel": "Kieslinge",
+      "jahr": "1978",
+      "technik": "",
+      "px": [
+        4025,
+        4096
+      ],
+      "masse_text": "5050cm inkl. Passepartout",
+      "modell": "kieslinge",
+      "aussen_cm": [
+        50.0,
+        50.0
+      ],
+      "bild_cm": [
+        49.1,
+        50.0
+      ],
+      "stil": "Stille Dinge",
+      "kein_werk": null,
+      "bild": "bilder/1888.jpg",
+      "gross": "gross/1888.jpg",
+      "usdz": "kieslinge.usdz",
+      "glb": "kieslinge.glb",
+      "version": 1797600360078,
+      "passepartout_farbe": "#a79b8d",
+      "foto_zeigt": "ganzes Blatt mit Passepartout"
+    },
+    {
+      "nr": "1890",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        3821,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Stille Dinge",
+      "kein_werk": null,
+      "bild": "bilder/1890.jpg",
+      "gross": "gross/1890.jpg"
+    },
+    {
+      "nr": "1892",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        2954
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": null,
+      "kein_werk": "Karteikarten",
+      "bild": "bilder/1892.jpg",
+      "gross": "gross/1892.jpg"
+    },
+    {
+      "nr": "1893",
+      "titel": "Blick auf Mont Matre",
+      "jahr": "1959",
+      "technik": "Tusche - Aquarell",
+      "px": [
+        3093,
+        4096
+      ],
+      "masse_text": "40x30cm inkl. Passepartout",
+      "modell": "blick-auf-mont-matre",
+      "aussen_cm": [
+        30.0,
+        40.0
+      ],
+      "bild_cm": [
+        30.2,
+        40.0
+      ],
+      "stil": "Stadt & Hafen",
+      "kein_werk": null,
+      "bild": "bilder/1893.jpg",
+      "gross": "gross/1893.jpg",
+      "usdz": "blick-auf-mont-matre.usdz",
+      "glb": "blick-auf-mont-matre.glb",
+      "version": 1797600360171,
+      "passepartout_farbe": "#eee7da",
+      "foto_zeigt": "ganzes Blatt mit Passepartout"
+    },
+    {
+      "nr": "1896",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        3120
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Stadt & Hafen",
+      "kein_werk": null,
+      "bild": "bilder/1896.jpg",
+      "gross": "gross/1896.jpg"
+    },
+    {
+      "nr": "1897",
+      "titel": "Steine mit Dodekaeder",
+      "jahr": "1978",
+      "technik": "Bleistift-Zeichnung",
+      "px": [
+        4096,
+        1404
+      ],
+      "masse_text": "297x42",
+      "modell": "steine-mit-dodekaeder",
+      "aussen_cm": [
+        42.0,
+        29.7
+      ],
+      "bild_cm": [
+        28.0,
+        9.6
+      ],
+      "stil": "Stille Dinge",
+      "kein_werk": null,
+      "bild": "bilder/1897.jpg",
+      "gross": "gross/1897.jpg",
+      "usdz": "steine-mit-dodekaeder.usdz",
+      "glb": "steine-mit-dodekaeder.glb",
+      "version": 1797600360276,
+      "passepartout_farbe": "#d3cdc2",
+      "foto_zeigt": "Ausschnitt, Passepartout ergänzt"
+    },
+    {
+      "nr": "1901",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        3288,
+        3426
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": null,
+      "kein_werk": "Porträt des Künstlers (Katalogseite); ausgeschnitten als bilder/portraet.jpg",
+      "bild": "bilder/1901.jpg",
+      "gross": "gross/1901.jpg"
+    },
+    {
+      "nr": "1903",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        2230
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": null,
+      "kein_werk": "Katalogseite",
+      "bild": "bilder/1903.jpg",
+      "gross": "gross/1903.jpg"
+    },
+    {
+      "nr": "1904",
+      "titel": "Fächer + Mohnkapseln",
+      "jahr": "1976",
+      "technik": "Buntstift",
+      "px": [
+        4096,
+        4082
+      ],
+      "masse_text": "50x50",
+      "modell": "faecher-mohnkapseln",
+      "aussen_cm": [
+        50.0,
+        50.0
+      ],
+      "bild_cm": [
+        50.0,
+        49.8
+      ],
+      "stil": "Konstruktion & Ornament",
+      "kein_werk": null,
+      "bild": "bilder/1904.jpg",
+      "gross": "gross/1904.jpg",
+      "usdz": "faecher-mohnkapseln.usdz",
+      "glb": "faecher-mohnkapseln.glb",
+      "version": 1797600360412,
+      "passepartout_farbe": "#d3c4af",
+      "foto_zeigt": "ganzes Blatt mit Passepartout"
+    },
+    {
+      "nr": "1908",
+      "titel": "Erläuterung + Skizzen zur Thematik Grundlagen der Gestaltung",
+      "jahr": "vor 1981",
+      "technik": "Skizzenbuch",
+      "px": [
+        4020,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Konstruktion & Ornament",
+      "kein_werk": null,
+      "bild": "bilder/1908.jpg",
+      "gross": "gross/1908.jpg"
+    },
+    {
+      "nr": "1912",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        2945
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Landschaft & Erinnerung",
+      "kein_werk": "auf Wunsch entfernt",
+      "bild": "bilder/1912.jpg",
+      "gross": "gross/1912.jpg"
+    },
+    {
+      "nr": "1916",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        3536,
+        4096
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": "Material & Collage",
+      "kein_werk": null,
+      "bild": "bilder/1916.jpg",
+      "gross": "gross/1916.jpg"
+    },
+    {
+      "nr": "1921",
+      "titel": null,
+      "jahr": "",
+      "technik": "",
+      "px": [
+        4096,
+        3627
+      ],
+      "masse_text": null,
+      "modell": null,
+      "stil": null,
+      "kein_werk": "Schrägansicht von 1916",
+      "bild": "bilder/1921.jpg",
+      "gross": "gross/1921.jpg"
+    }
+  ]
+}

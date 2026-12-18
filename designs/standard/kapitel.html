@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="tdm-reservation" content="1">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<style>
+  main { display: grid; grid-template-columns: 220px minmax(0, 680px); gap: clamp(24px, 6vw, 80px); padding: 24px var(--rand) 80px; }
+  .kopf { padding: 28px var(--rand) 0; }
+  .seiten-kopf { grid-column: 1 / -1; padding: clamp(24px, 6vh, 60px) 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .seiten-kopf h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -.02em; margin: 0 0 14px; }
+  .seiten-kopf p { font-size: clamp(18px, 2vw, 22px); line-height: 1.45; margin: 0 0 24px; max-width: 720px; color: #4a433b; }
+  .seiten-kopf.mit-bild { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 380px); gap: clamp(24px, 5vw, 64px); align-items: end; }
+  .kopf-bild { margin: 0 0 24px; } .kopf-bild img { width: 100%; display: block; filter: grayscale(1); box-shadow: 0 18px 50px rgba(0,0,0,.18); }
+  .kopf-bild figcaption { font-size: 11px; letter-spacing: .06em; color: var(--muted); margin-top: 8px; }
+  @media (max-width: 800px) { .seiten-kopf.mit-bild { grid-template-columns: 1fr; } }
+  .stichworte { list-style: none; padding: 0; margin: -6px 0 26px; display: flex; flex-wrap: wrap; gap: 8px; max-width: 720px; }
+  .stichworte li { font-size: 14px; color: #4a433b; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; }
+  aside { position: sticky; top: 90px; align-self: start; font-size: 14px; }
+  aside h2 { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  aside a { display: block; text-decoration: none; color: var(--muted); padding: 5px 0; }
+  aside a:hover { color: var(--ink); }
+  article { padding-bottom: 48px; margin-bottom: 48px; border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+  article:last-child { border-bottom: 0; }
+  article h2.titel { font-size: 28px; line-height: 1.15; font-weight: 600; margin: 0 0 6px; letter-spacing: -.01em; }
+  article .autor { color: var(--muted); font-size: 14px; margin: 0 0 4px; }
+  article .quelle { color: var(--muted); font-size: 13px; margin: 0 0 24px; font-style: italic; }
+  .text { font-size: 17px; line-height: 1.7; }
+  .text h3 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 2em 0 .6em; font-weight: 600; }
+  .text ul { padding-left: 1.1em; margin: 0 0 1em; } .text li { margin: .25em 0; }
+  .text p { margin: 0 0 1em; }
+  .platzhalter-block { margin-top: 12px; }
+  .text .lead { font-size: 21px; line-height: 1.5; color: #3b342c; margin: 8px 0 1.6em; letter-spacing: -.005em; }
+  .zeitleiste { list-style: none; padding: 0; margin: 0 0 1.6em; position: relative; }
+  .zeitleiste::before { content: ""; position: absolute; left: 76px; top: 10px; bottom: 10px; width: 1px; background: var(--line); }
+  .zeitleiste li { display: grid; grid-template-columns: 64px 1fr; gap: 26px; padding: 9px 0; position: relative; margin: 0 !important; }
+  .zeitleiste li::before { content: ""; position: absolute; left: 73px; top: 17px; width: 7px; height: 7px; border-radius: 50%; background: var(--bg); border: 1px solid var(--muted); }
+  .zeitleiste .jahr { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
+  .zeitleiste li:hover::before { background: var(--ink); border-color: var(--ink); }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } aside { position: static; } }
+</style>
+</head>
+<body>
+<header class="kopf"><nav id="nav"></nav></header>
+<main id="seite"></main>
+
+<script type="module">
+import { laden, ladeKapitel, inhaltUrl } from '../../inhalt/daten.js';
+import { rueckweg } from './rueckweg.js';
+const { texte } = await laden();
+const id = new URLSearchParams(location.search).get('k') || 'kuenstler';
+const k = await ladeKapitel(id);
+const K = texte.kapitelseite;
+
+const el = (tag, cls, ...kinder) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kinder.filter(x => x != null && x !== '')); return e; };
+const platzhalter = s => el('p', 'platzhalter-block', el('b', null, 'Platzhalter: '), s);
+
+document.getElementById('nav').append(rueckweg(texte, id));
+{ const kopf = document.querySelector('.kopf'); const f = () => kopf.classList.toggle('gescrollt', scrollY > 8); addEventListener('scroll', f, { passive: true }); f(); }
+
+const main = document.getElementById('seite');
+if (!k) { main.append(el('p', null, '–')); throw new Error('Kapitel unbekannt: ' + id); }
+document.title = k.titel === texte.kuenstler.name ? k.titel : k.titel + ' · ' + texte.kuenstler.name;
+
+const kopfBild = k.bild ? el('figure', 'kopf-bild', Object.assign(document.createElement('img'), { src: inhaltUrl(k.bild.datei), alt: k.bild.alt || '' }), k.bild.quelle ? el('figcaption', null, k.bild.quelle) : null) : null;
+main.append(el('div', 'seiten-kopf' + (kopfBild ? ' mit-bild' : ''), el('div', null, el('h1', null, k.titel), k.einleitung ? el('p', null, k.einleitung) : null, k.stichworte?.length ? el('ul', 'stichworte', ...k.stichworte.map(w => el('li', null, w))) : null, k.platzhalter ? platzhalter(k.platzhalter) : null), kopfBild));
+
+const liste = el('aside', null);
+if (k.artikel.length > 1) {
+  liste.append(el('h2', null, K.inhalt));
+  for (const a of k.artikel) liste.append(Object.assign(document.createElement('a'), { href: '#' + a.id, textContent: a.titel }));
+}
+const spalte = el('div');
+for (const a of k.artikel) {
+  const text = el('div', 'text'); text.innerHTML = a.html;   // aus daten.js markdown(): HTML ist dort bereits maskiert
+  const art = el('article', null,
+    el('h2', 'titel', a.titel),
+    a.autor ? el('p', 'autor', K.von + ' ' + a.autor) : null,
+    a.quelle ? el('p', 'quelle', K.quelle + ': ' + a.quelle) : null,
+    text,
+    a.platzhalter ? platzhalter(a.platzhalter) : null);
+  art.id = a.id;
+  spalte.append(art);
+}
+main.append(liste, spalte);
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+</script>
+</body>
+</html>

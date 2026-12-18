@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="tdm-reservation" content="1">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<style>
+  .hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center;
+          gap: clamp(28px, 5vw, 80px); padding: clamp(28px, 5vh, 56px) var(--rand); background: var(--bg); color: var(--ink); position: relative; }
+  .hero .inner { align-self: end; padding-bottom: clamp(20px, 6vh, 64px); }
+  .hero .k { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+  .hero h1 { font-size: clamp(40px, 6.4vw, 92px); line-height: .98; font-weight: 600; letter-spacing: -.025em; margin: 16px 0 22px; }
+  .hero p { max-width: 460px; font-size: 17px; line-height: 1.55; color: #4a433b; margin: 0 0 30px; }
+  .hero .down { font-size: 12px; letter-spacing: .2em; text-decoration: none; text-transform: uppercase; color: var(--ink);
+                border-bottom: 1px solid currentColor; padding-bottom: 3px; }
+  .hero figure { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100svh - clamp(56px, 10vh, 112px)); min-height: 420px; }
+  .hero figure img { max-width: 100%; max-height: calc(100% - 28px); object-fit: contain; display: block;
+                     box-shadow: 0 30px 80px rgba(42,37,31,.22), 0 4px 14px rgba(42,37,31,.08); animation: auftritt 1.2s cubic-bezier(.2,.8,.2,1) both; }
+  .hero figcaption { font-size: 11px; letter-spacing: .08em; color: var(--muted); margin-top: 14px; }
+  @keyframes auftritt { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 24px; }
+    .hero figure { order: -1; height: auto; min-height: 0; } .hero figure img { max-height: 62svh; }
+    .hero .inner { padding-bottom: 8px; }
+  }
+  .wege { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding: 48px var(--rand); }
+  .weg { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; text-decoration: none; color: #fff; background: #333; }
+  .weg img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .weg:hover img { transform: scale(1.05); }
+  .weg span { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 16px; background: linear-gradient(transparent, rgba(0,0,0,.6)); }
+  .weg b { display: block; font-size: 20px; font-weight: 600; }
+  .weg small { font-size: 13px; opacity: .85; }
+
+  section.text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(24px, 6vw, 80px);
+                 padding: clamp(48px, 10vh, 110px) var(--rand); border-top: 1px solid var(--line); align-items: start; }
+  .kennung { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 14px; }
+  section.text .lead, section.werke .lead { font-size: clamp(24px, 3vw, 34px); line-height: 1.2; font-weight: 500; letter-spacing: -.01em; margin: 0; }
+  .stichworte { list-style: none; padding: 0; margin: 30px 0 0; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.32; letter-spacing: -.01em; }
+  .stichworte li { color: var(--muted); opacity: 0; transform: translateY(6px); transition: opacity .7s, transform .7s, color .3s; transition-delay: calc(var(--i) * 70ms); }
+  .an .stichworte li, .in .stichworte li, .sichtbar .stichworte li { opacity: 1; transform: none; }
+  .stichworte li:hover { color: var(--ink); }
+  .portraet { margin: 36px 0 0; max-width: 420px; }
+  .portraet img { width: 100%; display: block; filter: grayscale(1) contrast(1.02); box-shadow: 0 18px 50px rgba(0,0,0,.18); }
+  .portraet figcaption { font-size: 11px; letter-spacing: .06em; color: var(--muted); margin-top: 8px; }
+  section.text .body p { font-size: 17px; line-height: 1.65; margin: 0 0 1em; }
+  section.text .body p.mehr { margin-top: 1.4em; font-size: 15px; }
+  section.text .body p.mehr a { text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+
+  /* Galerie-Abschnitt */
+  section.werke { padding: clamp(48px, 10vh, 110px) var(--rand); border-top: 1px solid var(--line); }
+  section.werke { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(24px, 6vw, 80px); align-items: start; }
+  section.werke .werke-text { position: sticky; top: 40px; }
+  section.werke .werke-text .links { margin: 28px 0 0; }
+  section.werke .raster { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
+  section.werke .links { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  section.werke .links a { text-decoration: none; border: 1px solid var(--ink); padding: 8px 16px; border-radius: 99px; font-size: 14px; }
+  section.werke .links a:first-child { background: var(--ink); color: var(--bg); }
+  section.werke .ar-zeichen { display: inline-block; font-size: 10px; letter-spacing: .06em; font-weight: 600; background: rgba(42,37,31,.78); color: #fff; padding: 2px 6px; border-radius: 99px; vertical-align: 2px; }
+  section.werke .hinweis { margin-top: 28px !important; max-width: 640px; color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0; }
+
+  /* Zwischenbild: eine Atempause, der Seitenhintergrund nimmt danach seine Farbe auf */
+  .zwischen { position: relative; height: 88svh; min-height: 420px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .zwischen img { max-width: 78%; max-height: 74%; object-fit: contain; box-shadow: 0 24px 70px rgba(0,0,0,.35);
+                  transform: translateY(calc(var(--p, 0) * 40px)) scale(calc(1 + var(--p, 0) * -.04)); transition: transform .1s linear; }
+  .zwischen .vollbild { position: absolute; right: var(--rand); bottom: 18px; font-size: 12px; letter-spacing: .06em; text-decoration: none;
+                       color: var(--auf-ton, rgba(255,255,255,.85)); border: 1px solid currentColor; border-radius: 99px; padding: 7px 13px; opacity: .7; transition: opacity .2s; }
+  .zwischen .vollbild:hover { opacity: 1; }
+  @media (max-width: 760px) { .zwischen .vollbild { top: 18px; bottom: auto; } }
+  .zwischen img { cursor: zoom-in; }
+  .zwischen small { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 11px; letter-spacing: .08em; color: var(--auf-ton, rgba(255,255,255,.75)); }
+  body { transition: background-color 1.2s ease; }
+  section.text, section.werke, footer { background: transparent; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px var(--rand) 40px; font-size: 13px; color: var(--muted); display: flex; gap: 20px; flex-wrap: wrap; }
+  footer .r { margin-left: auto; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (max-width: 760px) { section.text, section.werke { grid-template-columns: 1fr; } section.werke .werke-text { position: static; } .zwischen img { max-width: 88%; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } .hero figure img { animation: none; } }
+</style>
+</head>
+<body>
+<main id="seite"></main>
+
+<script type="module">
+import { laden, seite, inhaltUrl, fuellen, raumVorladen } from '../../inhalt/daten.js';
+import { raster } from './raster.js';
+import { grossansicht } from './grossansicht.js';
+import { merkeStelle } from './rueckweg.js';
+const { texte, stile, werke, werkNr } = await laden();
+const T = texte.start, K = texte.kuenstler;
+document.title = T.titel_seite;
+
+// kleiner Helfer: Element mit Klasse und Text bzw. Kindern
+const el = (tag, cls, ...kinder) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kinder.filter(k => k != null)); return e; };
+const img = (src, alt = '') => Object.assign(document.createElement('img'), { src, alt, loading: 'lazy' });
+const link = (href, cls, ...kinder) => Object.assign(el('a', cls, ...kinder), { href });
+const platzhalter = s => el('p', 'platzhalter-block', el('b', null, 'Platzhalter: '), s);
+
+const main = document.getElementById('seite');
+
+// Kopf
+const tw = werkNr[T.titelbild];
+const hero = el('header', 'hero',
+  el('div', 'inner',
+    el('div', 'k', T.kennung),
+    el('h1', null, ...K.name_zeilen.flatMap((z, i) => i ? [document.createElement('br'), z] : [z])),
+    el('p', null, K.kurz),
+    link('#' + (T.abschnitte[0]?.id || ''), 'down', T.weiter + ' ↓')),
+  el('figure', null, Object.assign(img(tw.grossUrl, tw.kurzTitel), { loading: 'eager' }), el('figcaption', null, tw.kurzTitel + (tw.jahr ? ', ' + tw.jahr : ''))));
+main.append(hero);
+
+// Wege
+
+// Abschnitte
+const portraet = b => b ? el('figure', 'portraet', Object.assign(img(inhaltUrl(b.datei), b.alt)), b.quelle ? el('figcaption', null, b.quelle) : null) : null;
+const stichworte = l => l?.length ? el('ul', 'stichworte', ...l.map((w, i) => { const li = el('li', null, w); li.style.setProperty('--i', i); return li; })) : null;
+const textKopf = x => el('div', 'reveal', x.kennung ? el('h2', 'kennung', x.kennung) : null, x.titel ? el('p', 'lead', x.titel) : null, stichworte(x.stichworte), portraet(x.bild));
+const mehrLink = x => x.mehr ? el('p', 'mehr', link(seite('kapitel') + '?k=' + encodeURIComponent(x.mehr.kapitel), null, x.mehr.text + ' →')) : null;
+const ausLink = x => !x.link ? null
+  : x.link.url ? el('p', 'mehr', Object.assign(link(x.link.url, null, x.link.text + ' ↗'), { rel: 'noopener' }))
+  : el('p', 'mehr', el('span', 'platzhalter', x.link.text + ' ↗'), x.link.platzhalter ? platzhalter(x.link.platzhalter) : null);
+const textKoerper = x => el('div', 'body reveal', ...(x.absaetze || []).map(p => el('p', null, p)), x.platzhalter_text ? platzhalter(x.platzhalter_text) : null, mehrLink(x), ausLink(x));
+
+// Auswahl für die Startseite: reihum aus jeder Stilgruppe, Werke mit Titel zuerst
+function auswahl(n) {
+  const gruppen = stile.map(s => [...s.werke].sort((a, b) => b.hatTitel - a.hatTitel));
+  const out = [];
+  for (let r = 0; out.length < n && gruppen.some(g => g[r]); r++) for (const g of gruppen) if (g[r] && out.length < n) out.push(g[r]);
+  return out;
+}
+
+const BASIS = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f3f0ea';
+let ton = BASIS;                       // Hintergrundton für die folgenden Abschnitte
+for (const a of T.abschnitte) {
+  let teil;
+  if (a.art === 'galerie') {
+    const ziel = el('div');
+    const gross = grossansicht(werke, texte);
+    raster(ziel, auswahl(a.anzahl || 9), { zeichenAR: texte.galerie.zeichen_ar, beiKlick: w => gross.oeffneNr(w.nr) });
+    const alle = link(seite('galerie'), 'alle-werke', fuellen(a.link_text, { anzahl: werke.length }) + ' →');
+    teil = el('section', 'werke',
+      el('div', 'werke-text', textKopf(a), el('div', 'links reveal', alle),
+        ...(a.absaetze || []).map(p => el('p', 'hinweis reveal', el('span', 'ar-zeichen', texte.galerie.zeichen_ar), ' ', p))),
+      ziel);
+    const nr = new URLSearchParams(location.search).get('werk'); if (nr) gross.oeffneNr(nr);
+  } else if (a.art === 'zwischenbild') {
+    const w = werkNr[a.bild];
+    const vb = link(seite('vollbild') + '?werk=' + encodeURIComponent(w.nr), 'vollbild', '⤢  ' + T.vollbild);
+    teil = el('div', 'zwischen', img(w.grossUrl, w.kurzTitel), el('small', null, w.kurzTitel + (w.jahr ? ', ' + w.jahr : '')), vb);
+    teil.dataset.bild = a.bild;
+    teil.querySelector('img').addEventListener('click', () => location.href = vb.href);
+  } else {
+    teil = el('section', 'text', textKopf(a), textKoerper(a));
+  }
+  teil.dataset.ton = ''; if (a.id) teil.id = a.id;
+  main.append(teil);
+}
+
+/* Farbton eines Bildes: Mittelwert der Pixel, leicht gesättigt */
+async function bildTon(src) {
+  const i = new Image(); i.src = src; await i.decode();
+  const c = document.createElement('canvas'); c.width = c.height = 24;
+  const g = c.getContext('2d'); g.drawImage(i, 0, 0, 24, 24);
+  const d = g.getImageData(0, 0, 24, 24).data; let r = 0, gg = 0, b = 0;
+  for (let k = 0; k < d.length; k += 4) { r += d[k]; gg += d[k + 1]; b += d[k + 2]; }
+  const n = d.length / 4; return [r / n, gg / n, b / n];
+}
+const hex = v => '#' + v.map(x => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+const mischen = (a, b, t) => a.map((x, i) => x * (1 - t) + b[i] * t);
+const ausHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+
+// Jedes Zwischenbild färbt sich selbst dunkel in seinem Ton und alle folgenden Abschnitte hell darin
+(async () => {
+  const basis = ausHex(BASIS.length === 7 ? BASIS : '#f3f0ea');
+  let hell = hex(basis);
+  for (const t of main.children) {
+    if (t.classList.contains('zwischen')) {
+      const rgb = await bildTon(werkNr[t.dataset.bild].bildUrl).catch(() => basis);
+      t.dataset.ton = hex(mischen(rgb, [20, 17, 14], .45));
+      t.style.setProperty('--auf-ton', 'rgba(255,255,255,.75)');
+      hell = hex(mischen(basis, rgb, .28));
+    } else if (t.tagName !== 'HEADER') t.dataset.ton = hell;
+  }
+  wechsel();
+})();
+
+// Beim Scrollen: Hintergrund folgt dem Abschnitt in der Bildschirmmitte
+function wechsel() {
+  const mitte = innerHeight / 2;
+  for (const t of main.children) {
+    const r = t.getBoundingClientRect();
+    if (r.top <= mitte && r.bottom >= mitte) { if (t.dataset.ton) document.body.style.backgroundColor = t.dataset.ton; break; }
+  }
+  for (const z of main.querySelectorAll('.zwischen')) {
+    const r = z.getBoundingClientRect();
+    z.style.setProperty('--p', ((r.top + r.height / 2) - mitte) / innerHeight);
+  }
+}
+addEventListener('scroll', wechsel, { passive: true });
+
+// Fuß
+const F = texte.fusszeile;
+const fl = x => link(x.link, x.platzhalter ? 'platzhalter' : null, x.text);
+main.append(el('footer', null, el('span', null, F.rechte), fl(F.impressum), fl(F.datenschutz), el('span', 'r', F.hinweis)));
+
+// Bewegung
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(x => io.observe(x));
+
+merkeStelle('start');
+
+// Wenn nichts anderes zu tun ist: Raumansicht und 3D-Bibliothek schon in den Zwischenspeicher holen
+setTimeout(() => (window.requestIdleCallback || (f => f()))(() => raumVorladen()), 2500);
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Kein KI-Training, kein Text- und Data-Mining (Vorbehalt nach § 44b Abs. 3 UrhG / Art. 4 Abs. 3 RL (EU) 2019/790).
+# Siehe LIZENZ-WERKE.md
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: FacebookBot
+User-agent: Amazonbot
+User-agent: PerplexityBot
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: Diffbot
+User-agent: ImagesiftBot
+User-agent: Timpibot
+User-agent: omgili
+User-agent: AI2Bot
+User-agent: PetalBot
+Disallow: /
+
+# Alle anderen: Bilddateien und Modelle nicht erfassen
+User-agent: *
+Disallow: /inhalt/
+Disallow: /modelle/

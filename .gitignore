@@ -1,0 +1,15 @@
+# Nicht veröffentlichen
+privat/
+repro_tiffs/
+inhalte_martin/
+feedback/
+benchmark/
+wnorowski/
+*.heic
+*.HEIC
+*.docx
+.DS_Store
+__pycache__/
+.claude/
+fotos_2/
+beispiel/

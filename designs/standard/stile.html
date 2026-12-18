@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="tdm-reservation" content="1">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #14110e; overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: #eee7dc; cursor: default; background: #14110e; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui { position: fixed; pointer-events: none; transition: opacity .9s; }
+  #stil { left: 28px; top: 74px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; opacity: .75; }
+  #stil small { display: block; letter-spacing: .12em; opacity: .55; margin-top: 4px; font-size: 10px; }
+  #cap { left: 0; right: 0; bottom: 20px; text-align: center; font-size: 11px; letter-spacing: .08em; opacity: .8; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  #cap .y { opacity: .6; margin-left: .7em; }
+  nav { position: fixed; left: 28px; top: 22px; z-index: 2; }
+  #hint { right: 0; left: 0; top: 46%; text-align: center; font-size: 12px; letter-spacing: .12em; opacity: 0; }
+  #load { left: 0; right: 0; top: 48%; text-align: center; font-size: 11px; letter-spacing: .2em; opacity: .5; }
+</style>
+</head>
+<body class="dunkel">
+<canvas id="c"></canvas>
+<div id="stil" class="ui"></div>
+<div id="cap" class="ui"></div>
+<div id="hint" class="ui"></div>
+<div id="load" class="ui"></div>
+<nav id="nav"></nav>
+
+<script type="module">
+import { laden } from '../../inhalt/daten.js';
+import { rueckweg } from './rueckweg.js';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const stilEl = document.getElementById('stil'), capEl = document.getElementById('cap');
+let W = 0, H = 0, DPR = 1;
+let list = [];                 // Werke in Stil-Reihenfolge
+const imgs = new Map();        // index → HTMLImageElement (geladen)
+const comps = new Map();       // index → fertig komponiertes Vollbild (Canvas), wenige im Cache
+
+/* ---------- Daten ---------- */
+const { texte, stile } = await laden();
+const S = texte.stile;
+document.title = S.titel_seite;
+document.getElementById('hint').textContent = S.hinweis;
+document.getElementById('load').textContent = S.laden.toUpperCase();
+document.getElementById('nav').append(rueckweg(texte, 'galerie'));
+for (const s of stile) s.werke.forEach((w, k) => list.push({ ...w, stilNr: k + 1, stilAnz: s.werke.length }));
+
+{ const nr = new URLSearchParams(location.search).get('werk'); const k = list.findIndex(w => w.nr === nr); if (k > 0) list = [...list.slice(k), ...list.slice(0, k)]; }
+const mod = i => ((i % list.length) + list.length) % list.length;
+function want(i) {
+  for (let k = -1; k <= 3; k++) {
+    const j = mod(i + k);
+    if (imgs.has(j)) continue;
+    imgs.set(j, null);
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => imgs.set(j, im);
+    im.src = list[j].grossUrl;
+  }
+}
+
+/* ---------- Komposition: unscharfer, abgedunkelter Grund + Bild unbeschnitten ---------- */
+function comp(i) {
+  i = mod(i);
+  if (comps.has(i)) return comps.get(i);
+  const im = imgs.get(i); if (!im) return null;
+  const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
+  const g = c.getContext('2d');
+  const cw = c.width, ch = c.height, ar = im.naturalWidth / im.naturalHeight;
+  // Grund: Bild „cover“, stark weichgezeichnet
+  const small = document.createElement('canvas'); small.width = 96; small.height = Math.round(96 * ch / cw);
+  const sg = small.getContext('2d');
+  let bw = small.width, bh = bw / ar; if (bh < small.height) { bh = small.height; bw = bh * ar; }
+  sg.drawImage(im, (small.width - bw) / 2, (small.height - bh) / 2, bw, bh);
+  g.filter = 'blur(' + Math.round(cw / 60) + 'px) saturate(1.1) brightness(.55)';
+  g.drawImage(small, -cw * .1, -ch * .1, cw * 1.2, ch * 1.2);
+  g.filter = 'none';
+  // Vignette
+  const vg = g.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * .3, cw / 2, ch / 2, Math.max(cw, ch) * .75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  g.fillStyle = vg; g.fillRect(0, 0, cw, ch);
+  // Werk: „contain“ mit Rand, damit nichts beschnitten wird
+  const m = Math.min(cw, ch) * .09, mb = m + 34 * DPR;
+  let w = cw - 2 * m, h = w / ar; if (h > ch - m - mb) { h = ch - m - mb; w = h * ar; }
+  const x = (cw - w) / 2, y = m + (ch - m - mb - h) / 2;
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40 * DPR; g.shadowOffsetY = 12 * DPR;
+  g.drawImage(im, x, y, w, h);
+  comps.set(i, c);
+  // Cache klein halten
+  const near = k => [-1, 0, 1, 2].some(d => mod(i + d) === k || mod(i - d) === k);
+  for (const k of [...comps.keys()]) if (comps.size > 5 && !near(k)) comps.delete(k);
+  return c;
+}
+
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; comps.clear();
+}
+addEventListener('resize', resize);
+
+/* ---------- Steuerung ---------- */
+let z = 0, vz = 0, paused = false;
+const AUTO = 0.075;                 // Bilder pro Sekunde im Leerlauf
+let fx = .5, fy = .5, mx = .5, my = .5;
+addEventListener('wheel', e => { e.preventDefault(); vz += e.deltaY * 0.0009; }, { passive: false });
+addEventListener('keydown', e => {
+  if (e.key === ' ') { paused = !paused; e.preventDefault(); }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') vz += .9;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') vz -= .9;
+});
+let ty = null;
+addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchmove', e => { const y = e.touches[0].clientY; vz += (ty - y) * 0.002; ty = y; }, { passive: true });
+
+/* ---------- Zeichnen ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = t => t * t * (3 - 2 * t);
+
+function drawZoom(c, s, px, py, alpha) {       // Bild c um Punkt (px,py) mit Faktor s vergrößert
+  if (!c || alpha <= 0) return;
+  const cw = cv.width, ch = cv.height;
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(c, px - px * s, py - py * s, cw * s, ch * s);
+}
+
+let lastI = -1, last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (list.length) {
+    vz *= Math.pow(.04, dt);                              // Schwung klingt ab
+    z += (paused ? 0 : AUTO * dt) + vz * dt * 2.2;
+    // nicht in ein Bild hineinzoomen, das noch lädt
+    if (!imgs.get(mod(Math.floor(z) + 1)) && z - Math.floor(z) > .15) z = Math.floor(z) + .15;
+    if (!imgs.get(mod(Math.floor(z))) && z - Math.floor(z) < .5) z = Math.floor(z);
+    fx += (mx - fx) * Math.min(1, dt * 2.5); fy += (my - fy) * Math.min(1, dt * 2.5);
+
+    const i = Math.floor(z), t = z - i;
+    want(i);
+    const A = comp(i), B = comp(i + 1);
+    const cw = cv.width, ch = cv.height, px = fx * cw, py = fy * ch;
+
+    ctx.globalAlpha = 1; ctx.fillStyle = '#14110e'; ctx.fillRect(0, 0, cw, ch);
+    // ruhig: das aktuelle Bild wächst langsam um den Mauspunkt, das nächste blendet weich darüber
+    const GROW = .14, F0 = .6;                            // Vergrößerung pro Bild, Beginn der Überblendung
+    drawZoom(A, 1 + GROW * (t + 1 - F0), px, py, 1);      // nie kleiner als bildschirmfüllend
+    drawZoom(B, 1 + GROW * Math.max(0, t - F0), px, py, ease(clamp((t - F0) / (1 - F0))));
+    ctx.globalAlpha = 1;
+    document.getElementById('load').style.opacity = A ? 0 : .5;
+
+    // Beschriftung: wechselt, sobald das nächste Bild überwiegt
+    const show = mod(t > .8 ? i + 1 : i);
+    if (show !== lastI) { lastI = show; caption(list[show]); }
+  }
+  requestAnimationFrame(loop);
+}
+
+let lastStil = null;
+function caption(w) {
+  capEl.style.opacity = 0;
+  setTimeout(() => {
+    capEl.innerHTML = '';
+    const t = document.createElement('span'); t.textContent = w.kurzTitel; capEl.append(t);
+    if (w.jahr) { const y = document.createElement('span'); y.className = 'y'; y.textContent = w.jahr; capEl.append(y); }
+    capEl.style.opacity = .8;
+  }, 350);
+  if (w.stil !== lastStil) {
+    lastStil = w.stil;
+    stilEl.style.opacity = 0;
+    setTimeout(() => {
+      stilEl.textContent = w.stil;
+      const s = document.createElement('small'); s.textContent = w.stilAnz + ' ' + (w.stilAnz === 1 ? S.werk_einzahl : S.werk_mehrzahl); stilEl.append(s);
+      stilEl.style.opacity = .75;
+    }, 500);
+  }
+}
+
+/* ---------- Start (am Ende, damit alle Funktionen und Variablen schon stehen) ---------- */
+resize(); want(0); requestAnimationFrame(loop);
+setTimeout(() => { const h = document.getElementById('hint'); h.style.opacity = .7; setTimeout(() => h.style.opacity = 0, 3500); }, 1200);
+</script>
+</body>
+</html>
