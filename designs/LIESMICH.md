@@ -11,7 +11,7 @@ Alle Designs greifen auf dieselben Daten zu. Ändert sich ein Text oder ein Werk
 
 1. Ordner `designs/standard/` kopieren, z. B. nach `designs/hell/`.
 2. Nur in `designs/hell/` arbeiten. `inhalt/` nicht anfassen.
-3. Ansehen unter http://localhost:8765/designs/hell/ (Server: `python3 server.py 8765`).
+3. Ansehen unter http://localhost:8765/designs/hell/ (Server: `python3 werkzeuge/server.py 8765`).
 4. Gefällt es: in den drei Weiterleitungen im Hauptordner (`index.html`, `galerie.html`, `stile.html`) `standard` durch `hell` ersetzen. Dann zeigt auch der QR-Code das neue Design.
 
 Jedes Design braucht diese vier Seiten mit genau diesen Dateinamen, weil die Seiten untereinander so verlinken:

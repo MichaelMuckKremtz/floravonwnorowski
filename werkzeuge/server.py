@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Kleiner Webserver für die AR-Galerie.
 
-- liefert alle Dateien dieses Ordners aus, mit den richtigen Typen für .usdz und .glb
+- liefert die Seite (Hauptordner des Repos) aus, mit den richtigen Typen für .usdz und .glb
   (wichtig, damit das iPhone AR Quick Look öffnet statt die Datei herunterzuladen)
 - ist im ganzen WLAN erreichbar, z. B. zum Testen mit dem iPhone oder auf der Ausstellung
 - nimmt vom Rahmen-Generator Modelle entgegen und speichert sie in „modelle/“,
   aber NUR von diesem Rechner selbst (127.0.0.1), nicht von anderen Geräten im Netz
 
-Start:   python3 server.py          (Port 8765, passend zum QR-Code)
-         python3 server.py 8080     (anderer Port)
+Start:   python3 werkzeuge/server.py          (Port 8765, passend zum QR-Code)
+         python3 werkzeuge/server.py 8080     (anderer Port)
 """
 
 import gzip
@@ -20,7 +20,8 @@ import socket
 import sys
 from urllib.parse import urlparse, parse_qs
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = REPO   # Hauptordner = die Seite, wie GitHub Pages sie ausliefert
 SAVE_DIR = "modelle"
 MAX_UPLOAD = 200 * 1024 * 1024
 SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
@@ -66,6 +67,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         pfad = urlparse(self.path).path
+        if pfad.startswith("/eingabe/"):   # lokales Rohmaterial (auch Privates) nie über das Netz ausliefern
+            return self._send(404, "nicht gefunden")
         if pfad == "/api/status":
             return self._send(200, json.dumps({"speichern": self._local()}), "application/json")
         # Text-Dateien (v. a. three.js) gepackt ausliefern: ein Viertel der Datenmenge, lädt am Handy deutlich schneller

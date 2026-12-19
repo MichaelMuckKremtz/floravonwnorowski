@@ -1,15 +1,9 @@
-# Nicht veröffentlichen
-privat/
-repro_tiffs/
-inhalte_martin/
-feedback/
-benchmark/
-wnorowski/
+# Nicht veröffentlichen: lokales Rohmaterial, privat oder urheberrechtlich geschützt
+eingabe/
 *.heic
 *.HEIC
 *.docx
 .DS_Store
 __pycache__/
 .claude/
-fotos_2/
-beispiel/
+v2-sandbox/

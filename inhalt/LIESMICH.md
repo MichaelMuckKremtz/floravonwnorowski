@@ -8,7 +8,7 @@ Hier steht alles, was auf der Website gesagt und gezeigt wird. Die Gestaltung li
 | `werke.json` | Werkliste mit Titel, Jahr, Technik, Maßen, Stilgruppe, AR-Modell; dazu die Reihenfolge der Stilgruppen (`stile`) |
 | `bilder/` | Fotos für Raster und Vorschau (900 px), Name = Fotonummer |
 | `gross/` | Fotos für Großansicht und Vollbild (1920 px) |
-| `quellen/werke-mit-massen.csv` | Tabelle für den Rahmen-Generator, aus der die AR-Modelle in `../modelle/` entstehen |
+| `quellen/werke-mit-massen.csv` | Tabelle für den Rahmen-Generator, aus der die AR-Modelle in `modelle/` entstehen |
 | `kapitel.json` | vertiefende Seiten zu Künstler, Frau und Verein: Einleitung und Artikelliste |
 | `artikel/*.md` | Artikeltexte (Markdown: `## Überschrift`, `- Liste`, `**fett**`, `[Link](https://…)`) |
 | `daten.js` | lädt beides und bereitet es für die Designs auf; ändert keine Inhalte |
